@@ -1,5 +1,6 @@
 ---
 title: Račje prsi z gobovo omako in dolar krompirčkom
+description: Račje prsi s hrustljavo kožo, počasi zapečene v hladni ponvi in dokončane v pečici, z gobovo omako ob strani in dolar krompirčkom, zapečenim na prihranjeni račji maščobi.
 date: 2026-12-06
 category: Glavne jedi
 tags: [raca, gobe, krompir]
