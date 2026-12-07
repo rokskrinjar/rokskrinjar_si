@@ -84,6 +84,16 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/cfo-manual/",
+      "destination": "https://cfo-manual.vercel.app/"
+    },
+    {
+      "source": "/cfo-manual/:path*",
+      "destination": "https://cfo-manual.vercel.app/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/ah-distilled/assets/(.*)",
