@@ -90,6 +90,10 @@
       "destination": "https://cfo-manual.vercel.app/"
     },
     {
+      "source": "/cfo-manual/:path*/",
+      "destination": "https://cfo-manual.vercel.app/:path*/"
+    },
+    {
       "source": "/cfo-manual/:path*",
       "destination": "https://cfo-manual.vercel.app/:path*"
     }
