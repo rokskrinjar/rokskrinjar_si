@@ -1217,3 +1217,23 @@ svg.bx-mo .bx-bar { stroke: var(--ink3); stroke-width: 1.5; stroke-dasharray: 4 
 .bx-one td { font-size: 13px; vertical-align: top; }
 /* phase 13: labels near the edge of a chart may use the card's padding instead of being cut on phones */
 .wg-b svg.ch, svg.pipe, svg.darts { overflow: visible; }
+
+/* ---------- cover · the revenue cube next to the identity */
+.eqgrid { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); gap: 12px 36px; align-items: center; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.eqgrid .eqmain { min-width: 0; }
+figure.cube { margin: 0; }
+figure.cube svg { display: block; width: 100%; height: auto; overflow: visible; }
+figure.cube .csh { fill: #1c1b19; opacity: .26; }
+[data-theme="dark"] figure.cube .csh { fill: #000; opacity: .6; }
+figure.cube .cr { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+figure.cube .chd { fill: var(--card); stroke: var(--accent); stroke-width: 6; }
+figure.cube .cl { font: 400 82px var(--ui); }
+figure.cube .cs { font: italic 400 96px var(--math); fill: var(--ink); }
+figure.cube .cd { font: 600 64px var(--ui); }
+figure.cube .cd.pos { fill: var(--pos); } figure.cube .cd.neg { fill: var(--neg); }
+@media (max-width: 860px) { .eqgrid { grid-template-columns: 1fr; } figure.cube { max-width: 300px; margin: 0 auto; } }
+.eqgrid { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
+.eqgrid .ident { font-size: 32px; gap: 6px 12px; flex-wrap: nowrap; }
+.eqgrid .ident .ub small { max-width: 8.5em; }
+@media (max-width: 1100px) { .eqgrid .ident { flex-wrap: wrap; } }
+@media (max-width: 860px) { .eqgrid { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } figure.cube { max-width: 280px; margin: 0 auto; } }
