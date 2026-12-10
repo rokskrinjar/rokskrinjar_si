@@ -10,9 +10,11 @@
   // ------------------------------------------------------------ the filter
   const EMPTY = { region: -1, seg: -1, team: -1 };
   const lsKey = () => 'appF.' + State.preset;
-  AD.f = () => Object.assign({}, EMPTY, State.LS.get(lsKey()) || {});
-  AD.setF = patch => { const f = Object.assign(AD.f(), patch); State.LS.set(lsKey(), f); };
-  AD.clearF = () => State.LS.set(lsKey(), Object.assign({}, EMPTY));
+  // the stored filter, masked to the filters the current page offers (App.appFKeys, set by the App shell)
+  AD.f = () => { const f = Object.assign({}, EMPTY, State.LS.get(lsKey()) || {}), on = App.appFKeys; if (on) Object.keys(EMPTY).forEach(k => { if (on.indexOf(k) < 0) f[k] = -1; }); return f; };
+  AD.setF = patch => { const f = Object.assign({}, EMPTY, State.LS.get(lsKey()) || {}, patch); State.LS.set(lsKey(), f); };
+  // clearing only clears the filters the page offers
+  AD.clearF = () => { const on = App.appFKeys, f = Object.assign({}, EMPTY, State.LS.get(lsKey()) || {}); Object.keys(EMPTY).forEach(k => { if (!on || on.indexOf(k) >= 0) f[k] = -1; }); State.LS.set(lsKey(), f); };
   AD.fKey = () => { const f = AD.f(); return [P(), f.region, f.seg, f.team].join('|'); };
   AD.isF = () => { const f = AD.f(); return f.region >= 0 || f.seg >= 0 || f.team >= 0; };
   // teams = the managers of the customer-facing sellers
@@ -145,6 +147,78 @@
       const th = State.a('uRisk'), months = Array.from({ length: 12 }, (_, i) => ({ m: 36 + i, ok: 0, mid: 0, low: 0, n: 0 }));
       AD.cust().forEach(r => { const c = r.c; if (!r.active || c.renewalDate == null || c.renewalDate < 36 || c.renewalDate > 47) return; const u = c.usage ? (c.usage[33] + c.usage[34] + c.usage[35]) / 3 : null; const b = months[c.renewalDate - 36]; const k = u == null ? 'mid' : u < th ? 'low' : u < (1 + th) / 2 ? 'mid' : 'ok'; b[k] += r.v; b.n++; });
       return { months, low: sum(months, x => x.low), all: sum(months, x => x.ok + x.mid + x.low) };
+    });
+  };
+
+  // ------------------------------------------------------------ sellers (A2): the customer-facing team in the slice
+  const CAP = ['field', 'kam', 'csm', 'regional', 'inside'];
+  const repTeam = r => r.role === 'manager' ? r.id : r.manager;
+  AD.reps = function () {
+    return memo('reps', () => { const f = AD.f(); return D.reps.filter(r => CAP.indexOf(r.role) >= 0 && r.left === null && r.hired <= 35 && (f.region < 0 || r.region === f.region) && (f.team < 0 || repTeam(r) === f.team)); });
+  };
+  // attainment this year against the seller budget, for the sellers of the slice
+  AD.league = function () {
+    return memo('league', () => {
+      const ids = new Set(AD.reps().map(r => r.id)), at = SO.attainment(), rows = at.rows.filter(x => ids.has(x.rep)).map(x => Object.assign({ r: D.reps[x.rep] }, x)).sort((a, b) => b.A - a.A);
+      const act = sum(rows, x => x.act), bud = sum(rows, x => x.bud), short = sum(rows, x => Math.max(0, x.bud - x.act));
+      const vac = D.reps.filter(r => r.vacantFrom != null && (r.vacantTo == null || r.vacantTo >= 33) && (AD.f().region < 0 || r.region === AD.f().region)).length;
+      return { rows, act, bud, A: bud ? act / bud : 0, k: rows.filter(x => x.A >= 1).length, n: rows.length, short, vac, A0: State.a('A0') };
+    });
+  };
+  // why each seller's book moved against a year ago: lost customers, kept customers down or up, new customers
+  AD.sellerVar = function () {
+    return memo('sellerVar', () => {
+      const by = new Map(); AD.reps().forEach(r => by.set(r.id, { r, lost: 0, down: 0, up: 0, nw: 0, nLost: 0, nNew: 0 }));
+      AD.cust().forEach(x => { const o = by.get(SO.ownerOf(x.c)); if (!o) return;
+        if (x.v0 > 0 && x.v <= 0) { o.lost -= x.v0; o.nLost++; } else if (x.v0 <= 0 && x.v > 0) { o.nw += x.v; o.nNew++; } else if (x.d < 0) o.down += x.d; else o.up += x.d; });
+      const rows = [...by.values()].map(o => Object.assign(o, { d: o.lost + o.down + o.up + o.nw })).filter(o => o.lost || o.down || o.up || o.nw).sort((a, b) => a.d - b.d);
+      return { rows, lost: sum(rows, o => o.lost), down: sum(rows, o => o.down), up: sum(rows, o => o.up), nw: sum(rows, o => o.nw) };
+    });
+  };
+  // discount given by each seller on the last twelve months of lines, against the company
+  AD.discounts = function () {
+    return memo('disc', () => {
+      const L = D.lines, ids = new Set(AD.reps().map(r => r.id)), n = new Float64Array(D.reps.length), l = new Float64Array(D.reps.length); let N = 0, Lt = 0;
+      for (let i = D.monthStart[24]; i < D.monthStart[36]; i++) { N += L.net[i]; Lt += L.list[i]; const r = L.rep[i]; if (r === 255) continue; n[r] += L.net[i]; l[r] += L.list[i]; }
+      const avg = Lt ? 1 - N / Lt : 0;
+      const rows = [...ids].filter(r => l[r] > 0).map(r => ({ r: D.reps[r], d: 1 - n[r] / l[r], net: n[r], list: l[r] })).map(x => Object.assign(x, { x: x.d - avg, cost: (x.d - avg) * x.list })).sort((a, b) => b.x - a.x);
+      return { rows, avg, N, L: Lt };
+    });
+  };
+  // field work: visits by seller and month, and how often a visit is followed by an order in the same or the next month
+  AD.visits = function () {
+    return memo('visits', () => {
+      const A = D.activities, ids = new Set(AD.reps().map(r => r.id)), cm = D.cube.custMonth, f = AD.f(), grid = new Map(), seen = new Set();
+      let vis = 0, conv = 0;
+      for (let i = 0; i < A.n; i++) { const m = A.month[i], c = A.cust[i], r = A.rep[i]; if (m < 24 || A.type[i] === 1 || c === 65535 || !ids.has(r) || !AD.match(D.customers[c], f)) continue;
+        let g = grid.get(r); if (!g) { g = new Array(12).fill(0); grid.set(r, g); } g[m - 24] += A.n_[i];
+        const k = c * 64 + m; if (seen.has(k)) continue; seen.add(k); vis++; if (cm[c * M + m] > 0 || (m < 35 && cm[c * M + m + 1] > 0)) conv++; }
+      const vp = SO.visitPlan(), cls = SO.abc().cls, byK = [0, 1, 2].map(k => ({ k, n: 0, now: 0, opt: 0 }));
+      vp.rows.forEach(x => { const c = D.customers[x.id]; if (!AD.match(c, f) || cls[x.id] < 0) return; const b = byK[cls[x.id]]; b.n++; b.now += x.v; b.opt += x.vs; });
+      return { rows: [...grid.entries()].map(([r, g]) => ({ r: D.reps[r], g, t: sum(g) })).sort((a, b) => b.t - a.t), visits: vis, conv, rate: vis ? conv / vis : 0, byK };
+    });
+  };
+  // the map: potential, value and owner of every cell of the territory grid
+  AD.cells = function () {
+    return memo('cells', () => {
+      const f = AD.f(), T = SO.terrBase(), v = SO.custValue(), w = new Map(SO.wallet().rows.map(r => [r.id, r.W])), own = SO.terrSaved() || T.owner;
+      const cells = D.geo.cells.map((g, k) => { const rep = own[k] >= 0 ? T.reps[own[k]] : null; const cs = D.customers.filter(c => c.cell === k && c.status !== 'lost' && AD.match(c, f));
+        const W = sum(cs, c => w.get(c.id) || 0), V = sum(cs, c => v[c.id] > 0 ? v[c.id] : 0);
+        const inSlice = (f.region < 0 || g.reg === f.region) && (f.team < 0 || (rep && repTeam(rep) === f.team));
+        return { k, g, rep, n: cs.length, W, V, sow: W ? Math.min(1, V / W) : null, vacant: !!(rep && (rep.left !== null || rep.vacantFrom != null && (rep.vacantTo == null || rep.vacantTo >= 33))), inSlice }; });
+      const act = cells.filter(c => c.inSlice);
+      return { cells, W: sum(act, c => c.W), V: sum(act, c => c.V), nC: sum(act, c => c.n), white: act.filter(c => c.W > 0 && c.sow != null && c.sow < .7 * (sum(act, x => x.V) / (sum(act, x => x.W) || 1))).length, empty: act.filter(c => c.n === 0).length };
+    });
+  };
+  // balance of potential and workload between the sellers of the main role in the slice
+  AD.balance = function () {
+    return memo('balance', () => {
+      const T = SO.terrBase(), e = SO.terrEval(SO.terrSaved() || T.owner), ids = new Set(AD.reps().map(r => r.id));
+      const rows = T.reps.map((r, i) => ({ r, Om: e.Om[i], H: e.H[i] })).filter(x => ids.has(x.r.id));
+      const mO = rows.length ? sum(rows, x => x.Om) / rows.length : 0, mH = rows.length ? sum(rows, x => x.H) / rows.length : 0;
+      rows.forEach(x => { x.o = mO ? x.Om / mO - 1 : 0; x.h = mH ? x.H / mH - 1 : 0; });
+      const cv = (k, m) => { if (!rows.length || !m) return 0; return Math.sqrt(sum(rows, x => (x[k] - m) ** 2) / rows.length) / m; };
+      return { rows: rows.sort((a, b) => b.o - a.o), cvO: cv('Om', mO), cvH: cv('H', mH), sdO: Math.sqrt(rows.length ? sum(rows, x => (x.Om - mO) ** 2) / rows.length : 0), mO, bar: State.a('cvTarget') };
     });
   };
 

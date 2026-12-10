@@ -338,8 +338,67 @@
       C('replacement_due', 'date', '', 0, L('expected end of life', 'pričakovani konec življenjske dobe'))
     ] });
 
+  // ---------------- tables the Sales Ops App reads beyond the core (managers' calls, the nightly load and its tests, decisions)
+  const calls = () => cache('calls', () => { const F_ = D.mgrForecast, r = []; if (!F_) return r; F_.managers.forEach((id, g) => { for (let m = 24; m <= 35; m++) { const v = F_.forecast[g * 36 + m]; if (v > 0) r.push({ e: id, m, v }); } }); return r; });
+  add('forecast_call', { kind: 'fact', step: 3, name: L('Forecast calls', 'Napovedi vodij'),
+    grain: L('one row per manager, month and call', 'ena vrstica na vodjo, mesec in napoved'),
+    why: L('The forecast a manager commits to is a number like any other: keep it, and the accuracy of every manager can be measured against what happened.', 'Napoved, za katero se vodja zaveže, je številka kot vsaka druga: shrani jo, pa lahko natančnost vsakega vodje izmeriš proti temu, kar se je zgodilo.'),
+    source: L('the CRM forecast screen or the monthly forecast sheet', 'zaslon napovedi v CRM ali mesečna preglednica napovedi'),
+    n: () => calls().length,
+    cols: [
+      C('employee_id', 'int', 'pk fk:employee', 1, L('the manager who made the call', 'vodja, ki je dal napoved'), i => calls()[i].e),
+      C('month_start', 'date', 'pk fk:calendar', 1, L('the month the call is for', 'mesec, za katerega je napoved'), i => mIso(calls()[i].m)),
+      C('version', 'code', 'pk', 1, L('call, best case, commit', 'napoved, najboljši primer, zaveza'), () => 'call'),
+      C('amount', 'money', '', 1, L('revenue the manager expects for the month', 'prihodek, ki ga vodja pričakuje v mesecu'), i => calls()[i].v),
+      C('submitted_date', 'date', '', 0, L('day the call was made', 'dan, ko je bila napoved dana'), i => mIso(calls()[i].m - 1))
+    ] });
+  const runs = () => cache('runs', () => SO.pipeRuns ? SO.pipeRuns().days.filter(d => d.work) : []);
+  const clk = h => { const m = Math.round(h * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  add('load_run', { kind: 'fact', step: 2, name: L('Load runs', 'Zagoni nalaganja'),
+    grain: L('one row per nightly run', 'ena vrstica na nočni zagon'),
+    why: L('Freshness is a service level: every report shows when its data was loaded, and the morning meeting knows whether to trust it.', 'Svežina je raven storitve: vsako poročilo pokaže, kdaj so bili njegovi podatki naloženi, in jutranji sestanek ve, ali jim lahko zaupa.'),
+    source: L('the orchestrator’s run log', 'dnevnik zagonov orkestratorja'),
+    n: () => runs().length,
+    cols: [
+      C('run_date', 'date', 'pk fk:calendar', 1, L('night of the run', 'noč zagona'), i => runs()[i].date.toISOString().slice(0, 10)),
+      C('finished_at', 'text', '', 1, L('time the data was ready', 'ura, ko so bili podatki pripravljeni'), i => runs()[i].end == null ? null : clk(runs()[i].end)),
+      C('status', 'code', '', 1, L('on time, late or failed', 'pravočasno, pozno ali neuspešno'), i => runs()[i].status),
+      C('failed_step', 'code', '', 0, L('step that failed, if any', 'korak, ki ni uspel, če je kateri'), i => runs()[i].failAt || null),
+      C('rows_loaded', 'int', '', 0, L('rows read into staging', 'vrstice, prebrane v vmesno plast'), i => runs()[i].rows)
+    ] });
+  add('quality_result', { kind: 'fact', step: 2, name: L('Data test results', 'Rezultati testov podatkov'),
+    grain: L('one row per test and run', 'ena vrstica na test in zagon'),
+    why: L('A test that is run but not stored cannot show a trend. Keeping the result of every test after every load is what turns quality into a number the data council can steer.', 'Testa, ki se izvede, a ne shrani, ni mogoče spremljati skozi čas. Šele shranjen rezultat vsakega testa po vsakem nalaganju naredi kakovost številko, ki jo svet za podatke lahko vodi.'),
+    source: L('written by the pipeline after the test step', 'zapiše ga cevovod po koraku testov'),
+    demoNote: L('Not kept in the demo; the Data page of the App runs the tests on today’s data.', 'Demo ga ne hrani; stran Podatki v aplikaciji teste izvede na današnjih podatkih.'),
+    n: () => 0,
+    cols: [
+      C('run_date', 'date', 'pk fk:calendar', 1, L('night of the load', 'noč nalaganja')),
+      C('test_id', 'code', 'pk', 1, L('the test, e.g. customer_has_owner', 'test, npr. customer_has_owner')),
+      C('table_name', 'code', '', 1, L('table the test reads', 'tabela, ki jo test bere')),
+      C('rows_checked', 'int', '', 1, L('rows checked', 'preverjene vrstice')),
+      C('rows_failed', 'int', '', 1, L('rows that failed', 'vrstice, ki niso prestale')),
+      C('passed', 'bool', '', 1, L('below the threshold agreed for the test', 'pod pragom, dogovorjenim za test'))
+    ] });
+  add('decision_log', { kind: 'fact', step: 4, name: L('Decision log', 'Dnevnik odločitev'),
+    grain: L('one row per decision taken at a meeting of the rhythm', 'ena vrstica na odločitev s sestanka ritma'),
+    why: L('The measure of analytics is the decisions it changed. A short log per meeting shows it after a quarter (chapter 20).', 'Merilo analitike so odločitve, ki jih je spremenila. Kratek dnevnik na sestanek to pokaže po četrtletju (pogl. 20).'),
+    source: L('filled in at the weekly, monthly and quarterly meeting', 'izpolni se na tedenskem, mesečnem in četrtletnem sestanku'),
+    demoNote: L('Not kept in the demo; the App shows an example filled from the agendas.', 'Demo ga ne hrani; aplikacija pokaže primer, izpolnjen iz dnevnih redov.'),
+    n: () => 0,
+    cols: [
+      C('decision_id', 'int', 'pk', 1, L('stable ID', 'stalni ID')),
+      C('meeting', 'code', '', 1, L('week, month or quarter', 'teden, mesec ali četrtletje')),
+      C('decision_date', 'date', 'fk:calendar', 1, L('day of the meeting', 'dan sestanka')),
+      C('numbers_showed', 'text', '', 1, L('what the numbers showed, in one sentence', 'kaj so pokazale številke, v enem stavku')),
+      C('decision', 'text', '', 1, L('what was decided', 'kaj je bilo odločeno')),
+      C('owner_id', 'int', 'fk:employee', 1, L('who owns it', 'kdo je lastnik')),
+      C('review_date', 'date', 'fk:calendar', 1, L('when it is reviewed', 'kdaj se pregleda')),
+      C('outcome', 'code', '', 0, L('done, not done, what happened', 'narejeno, ni narejeno, kaj se je zgodilo'))
+    ] });
+
   // ------------------------------------------------------------ which tables every formula needs
-  const AB = { cal: 'calendar', cu: 'customer', ow: 'customer_owner', pr: 'product', pl: 'price_list', em: 'employee', te: 'territory', br: 'branch', ch: 'channel', li: 'sales_line', ac: 'activity', op: 'opportunity', oh: 'opportunity_history', tg: 'target', ev: 'event_log', pg: 'programme_membership', su: 'subscription_month', iu: 'installed_unit' };
+  const AB = { cal: 'calendar', cu: 'customer', ow: 'customer_owner', pr: 'product', pl: 'price_list', em: 'employee', te: 'territory', br: 'branch', ch: 'channel', li: 'sales_line', ac: 'activity', op: 'opportunity', oh: 'opportunity_history', tg: 'target', ev: 'event_log', pg: 'programme_membership', su: 'subscription_month', iu: 'installed_unit' , fc: 'forecast_call', lr: 'load_run', qr: 'quality_result', dl: 'decision_log' };
   const FM = {};
   (`obj:li,cal csell:em,li,ch payroll:em travelCost:em,ac chanCost:li,ch profitSell:li,em,ch gm:li hReq:cu,ac hAvail:em util:em,ac growth:li,cal share: sdec: ` +
    `revId:li,cu,cal activeN:li,cu freq:li lpo:li vpl:li logDecomp:li,cu arrId:su,cu seatsPer:su arrPerSeat:su projId:op,li dealsWon:op avgDeal:op svcRev:li,iu bookings:op bucket:li,cu gmPct:li gmRate:li ` +
@@ -348,15 +407,26 @@
    `nreps:cu,ac,em ramp:em neff:em rampLoss:em,li cVisit:em,ac response:ac,li,cu vStar:ac,li,cu contribV:ac,li omegaR:cu,te,ac hR:cu,te,ac cvOmega:cu,te,em,ow cvH:cu,te,em,ow disrupt:ow,cu,li cvRep:li,em,ow rampTime:em,li ` +
    `quota:tg,li,cu,ow quotaSum:tg corrAttPot:tg,li,cu,ow payout:tg,li,ow cos:em,li roiRep:em,li attain:tg,li,ow shareAtTarget:tg,li,em,ow ` +
    `leak:li breakEven:li priceRise:li,pl corridorFlag:li,cu,pr leakMoney:li priceReal:li ` +
-   `fcst:li,cal season:li,cal workdays:cal bias:tg,li,oh mape:li,cal pipeCov:op,tg velocity:op winRate:op cycleTime:op ` +
+   `fcst:li,cal season:li,cal workdays:cal bias:tg,li,oh,fc mape:li,cal pipeCov:op,tg velocity:op winRate:op cycleTime:op ` +
    `cts:li,ch,ac,cu contrib:li,ch,ac multiUplift:li,cu,ch rop:li,pr eoq:li,pr autoReplPayback:li,pg did:li,pg,cu ` +
    `dq:cu,li,em attrib:li,ow,ch ` +
    `planRev:li,tg lift:li,pr tierGM:li,pr clvBase:iu,li nrrGen:li,cu saveRate:li,cu,ac km:li,cu hazard:li,cu uShare:ac,em aboveExp:cu,li,te auc:li,cu tierMigration:li,pr,cu tau:li,ev,pg ` +
-   `matStage: phaseDur: roadTotal: fcSkill:li,cal dupShare:cu matchRate:cu histShare:li,ow,cu loadTime:li,ac freshness:li,ac dqScore:cu,li,ow qShare:cu manualHours: stake:li,cu,op,em rptUnused: defSpread:li,em pctShare:li,cu`)
+   `matStage: phaseDur: roadTotal: fcSkill:li,cal dupShare:cu matchRate:cu histShare:li,ow,cu loadTime:li,lr freshness:lr dqScore:cu,li,ow,qr qShare:cu manualHours: stake:li,cu,op,em rptUnused: defSpread:li,em pctShare:li,cu`)
     .split(/\s+/).forEach(s => { const [id, list] = s.split(':'); FM[id] = list ? list.split(',').map(k => AB[k]) : []; });
 
+  // which tables every view of the Sales Ops App reads (page/tab); shown in chapter 17 and under each App page
+  const APPV = {};
+  (`overview:li,tg,cal,cu customers/portfolio:li,cu,ow,em,te customers/abc:li,cu customers/risk:li,cu,ow,em,ac customers/flow:li,cu customers/space:li,cu,pr customers/renew:su,cu customers/list:li,cu,ow,em ` +
+   `sellers:tg,li,ow,em,cu,ac fieldmap/map:cu,te,ow,em,li fieldmap/balance:cu,te,ow,em,ac fieldmap/capacity:em,ac,cu fieldmap/visits:ac,li,cu,em fieldmap/ramp:em,li ` +
+   `revenue/bridge:li,cu,pr revenue/margin:li,pr,cu revenue/breakdown:li,cu,em,pr,te revenue/tree:li,cu forecast:li,cal,tg,fc ` +
+   `deals/funnel:op,tg deals/aging:op,oh deals/winloss:op,cu,em deals/speed:op deals/list:op,cu,em ` +
+   `prices:li,pl,pr,cu channels:li,ch,cu,ac,pg week:li,cu,op,ac month:li,cu,pr,tg quarter:tg,li,ow,em,cu year/bridge:li,cu,tg year/wizard:li,cu,em,ac,te,tg year/scenarios:li,cu,em,tg ` +
+   `me:cu,li,op,ac,ow,em data/health:lr,qr data/tests:cu,li,ow,em,qr data/catalog: data/lineage:li,lr`)
+    .split(/\s+/).forEach(s => { const [id, list] = s.split(':'); APPV[id] = list ? list.split(',').map(k => AB[k]) : []; });
   const DM = window.DM = {
-    T, FM, iso, mIso,
+    T, FM, APPV, iso, mIso,
+    // App views that read a table
+    appFeeds: id => Object.keys(APPV).filter(v => APPV[v].indexOf(id) >= 0),
     tables: () => T.filter(x => x.presets.indexOf(State.preset) >= 0),
     get: id => T.find(x => x.id === id),
     cols: tb => tb.cols.filter(c => !c.only || c.only.indexOf(State.preset) >= 0),

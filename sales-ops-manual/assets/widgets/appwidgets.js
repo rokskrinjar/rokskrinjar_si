@@ -98,9 +98,10 @@
     mount(slot) {
       const st = { sort: 'A', desc: true };
       const draw = () => {
-        const at = SO.attainment(), act = SO.repAct(), M = 36, val = SO.custValue();
+        const at = Object.assign({}, SO.attainment()), act = SO.repAct(), M = 36, val = SO.custValue();
         const own = new Map(); D.customers.forEach(c => { if (c.status === 'lost') return; const o = SO.ownerOf(c); own.set(o, (own.get(o) || 0) + 1); });
-        const rows = at.rows.map(x => { const r = D.reps[x.rep]; let a3 = 0; for (let m = 33; m <= 35; m++) a3 += act[x.rep * M + m]; return Object.assign({ r, cust: own.get(x.rep) || 0, a3 }, x); });
+        const Lg = AD.league(); at.k = Lg.k; at.n = Lg.n;
+        const rows = Lg.rows.map(x => { const r = D.reps[x.rep]; let a3 = 0; for (let m = 33; m <= 35; m++) a3 += act[x.rep * M + m]; return Object.assign({ r, cust: own.get(x.rep) || 0, a3 }, x); });
         const key = { n: x => x.r.name, A: x => x.A, act: x => x.act, m: x => x.m, cust: x => x.cust, a3: x => x.a3 }[st.sort];
         rows.sort((a, b) => { const A = key(a), B = key(b); return (typeof A === 'string' ? A.localeCompare(B) : A - B) * (st.desc ? -1 : 1); });
         const mx = Math.max(1.4, ...rows.map(x => x.A));

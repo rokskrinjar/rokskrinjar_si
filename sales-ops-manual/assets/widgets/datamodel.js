@@ -130,7 +130,7 @@
       <dl class="dm-m"><div><dt>${esc(t('dm.grain'))}</dt><dd>${esc(p(tb.grain))}</dd></div><div><dt>${esc(t('dm.why'))}</dt><dd>${esc(p(tb.why))}</dd></div><div><dt>${esc(t('dm.source'))}</dt><dd>${esc(p(tb.source))}</dd></div>${tb.demoNote ? `<div><dt>${esc(t('dm.demo'))}</dt><dd>${esc(p(tb.demoNote))}</dd></div>` : ''}</dl>
       <div class="dm-sub">${esc(t('dm.cols', { n: cols.length }))}</div>
       <div class="tscroll"><table class="tbl dmc"><thead><tr><th>${esc(t('dm.col'))}</th><th>${esc(t('dm.type'))}</th><th>${esc(t('dm.key'))}</th><th class="c">${esc(t('dm.reqS'))}</th><th>${esc(t('dm.desc'))}</th><th class="r">${esc(t('dm.fill'))}</th></tr></thead><tbody>${colRows}</tbody></table></div>
-      ${sample}<div class="dm-sub">${esc(t('dm.feeds'))}</div>${feeds}`;
+      ${sample}<div class="dm-sub">${esc(t('dm.feeds'))}</div>${feeds}${appViews(tb.id)}`;
   }
   // downloads: SQL schema and data dictionary in the reader's language
   const ORDER = ['calendar', 'territory', 'branch', 'channel', 'customer', 'employee', 'product', 'installed_unit', 'price_list', 'customer_owner', 'programme_membership', 'sales_line', 'activity', 'opportunity', 'opportunity_history', 'target', 'event_log', 'subscription_month'];
@@ -159,6 +159,9 @@
   }
   App.dmSql = sqlText; App.dmCsv = csvText;
 
+  // views of the Sales Ops App that read a table
+  const appViews = id => { if (!DM.appFeeds) return ''; const vs = DM.appFeeds(id).filter(v => { const [pg, tab] = v.split('/'); return I18N.has('app.pg.' + pg) && (!tab || I18N.has('app.tab.' + pg + '.' + tab)) && !(pg === 'customers' && tab === 'renew' && State.preset !== 'saas'); });
+    return vs.length ? `<div class="dm-sub">${esc(t('dm.appViews'))}</div><div class="dm-chs">${vs.map(v => { const [pg, tab] = v.split('/'); return `<a class="chip" href="${App.appHref(v)}">${esc(t('app.pg.' + pg))}${tab ? ' · ' + esc(t('app.tab.' + pg + '.' + tab)) : ''}</a>`; }).join('')}</div>` : ''; };
   W.register('dmMap', {
     mount(slot, opts) {
       const st = { sel: (opts && opts.sel) || 'sales_line' };
