@@ -270,6 +270,73 @@
     });
   };
 
+  // ------------------------------------------------------------ A4 · deals: funnel, ageing, won and lost, speed
+  const STAGES = ['lead', 'qualification', 'qualified', 'discovery', 'demo', 'proposal', 'negotiation', 'decision'];
+  AD.deals = function () {
+    return memo('deals', () => {
+      const f = AD.f(), today = D.meta.today, inF = o => { const c = o.cust != null ? D.customers[o.cust] : null; if (c && !AD.match(c, f)) return false; if (!c && (f.region >= 0 || f.seg >= 0)) return false; if (f.team >= 0) { const r = D.reps[o.rep]; if (!r || repTeam(r) !== f.team) return false; } return true; };
+      const all = D.opps.filter(inF), open = all.filter(o => o.status === 'open'), closed = all.filter(o => o.status !== 'open' && o.closed >= 24), won = closed.filter(o => o.status === 'won'), lost = closed.filter(o => o.status === 'lost');
+      const st = STAGES.map(k => { const xs = open.filter(o => (o.stage || 'lead') === k); return { k, n: xs.length, v: sum(xs, o => o.value), wv: sum(xs, o => o.value * (o.prob || 0)) }; }).filter(x => x.n);
+      // value won per quarter of last year as the run rate the pipeline must cover over the next quarter
+      const Aw = won.length ? sum(won, o => o.value) / won.length : 0, w = closed.length ? won.length / closed.length : 0, G = sum(won, o => o.value) / 4 * SO.planGrowth();
+      const inQ = open.filter(o => o.expClose <= 38), pv = sum(inQ, o => o.value), need = w ? G / w : 0;
+      const age = o => today - o.createdDay, cyc = won.map(o => Math.max(1, (D.meta.months[Math.min(35, o.closed)].start + 15) - o.createdDay)).sort((a, b) => a - b);
+      const reasons = {}; lost.forEach(o => { const k = o.lostReason || 'other'; const x = reasons[k] = reasons[k] || { k, n: 0, v: 0 }; x.n++; x.v += o.value; });
+      const by = key => { const m = new Map(); closed.forEach(o => { const k = key(o); if (k == null) return; const x = m.get(k) || { k, won: 0, lost: 0, vw: 0 }; if (o.status === 'won') { x.won++; x.vw += o.value; } else x.lost++; m.set(k, x); }); return [...m.values()].map(x => Object.assign(x, { w: x.won / (x.won + x.lost), n: x.won + x.lost })).filter(x => x.n >= 3).sort((a, b) => b.w - a.w); };
+      const qs = [0, 1, 2, 3].map(q => { const xs = all.filter(o => o.status !== 'open' && o.closed >= 24 + q * 3 && o.closed <= 26 + q * 3); const wn = xs.filter(o => o.status === 'won').length; return { q, n: xs.length, w: xs.length ? wn / xs.length : null }; });
+      const avgDisc = xs => { const v = xs.filter(o => o.discount != null); return v.length ? sum(v, o => o.discount) / v.length : null; };
+      return { all, open, closed, won, lost, st, w, Aw, G, need, pv, cov: need ? pv / need : 0, inQ: inQ.length, cyc, cycMed: cyc.length ? cyc[Math.floor(cyc.length / 2)] : 0,
+        vel: cyc.length ? open.length * w * Aw / cyc[Math.floor(cyc.length / 2)] : 0, overdue: open.filter(o => o.expClose < 36), age,
+        reasons: Object.values(reasons).sort((a, b) => b.v - a.v), bySeg: by(o => o.cust != null ? D.customers[o.cust].segment : null), byRep: by(o => o.rep), bySize: by(o => o.value < Aw * .5 ? 0 : o.value < Aw * 1.5 ? 1 : 2), qs,
+        discWon: avgDisc(won), discLost: avgDisc(lost), pvAll: sum(open, o => o.value), wvAll: sum(open, o => o.value * (o.prob || 0)) };
+    });
+  };
+
+  // ------------------------------------------------------------ A5 · prices, channels and one customer
+  // discount and promotions by month (last 24 months) for the slice
+  AD.prices = function () {
+    return memo('prices', () => {
+      const f = AD.f(), L = D.lines, lst = new Float64Array(36), net = new Float64Array(36), pro = new Float64Array(36), proL = new Float64Array(36);
+      for (let i = D.monthStart[12]; i < D.monthStart[36]; i++) { if (!AD.match(D.customers[L.cust[i]], f) || L.list[i] <= 0) continue; const m = L.month[i]; lst[m] += L.list[i]; net[m] += L.net[i]; if (L.promo[i]) { pro[m] += L.net[i]; proL[m] += L.list[i]; } }
+      const s = (a, x, y) => { let v = 0; for (let m = x; m <= y; m++) v += a[m]; return v; };
+      const d1 = 1 - s(net, 24, 35) / (s(lst, 24, 35) || 1), d0 = 1 - s(net, 12, 23) / (s(lst, 12, 23) || 1);
+      const disc = Array.from({ length: 36 }, (_, m) => lst[m] ? 1 - net[m] / lst[m] : null);
+      const leaks = (SO.todo().all || []).filter(x => x.type === 'leak' && AD.match(D.customers[x.cust], f)).sort((a, b) => b.money - a.money);
+      const C = SO.corridors(), l12 = SO.l12net();
+      return { disc, d1, d0, net1: s(net, 24, 35), lst1: s(lst, 24, 35), pro1: s(pro, 24, 35), pro0: s(pro, 12, 23), net0: s(net, 12, 23), proD1: 1 - s(pro, 24, 35) / (s(proL, 24, 35) || 1), leaks, leakV: sum(leaks, x => x.money), corrLeak: C.leak, corrShare: l12 ? C.leak / l12 : 0, leakMax: State.a('leakMax') };
+    });
+  };
+  // channel mix by month, each customer's main channel last year and this year, and the value of customers by number of channels
+  AD.chan = function () {
+    return memo('chan', () => {
+      const f = AD.f(), L = D.lines, nC = D.channels.length, by = Array.from({ length: nC }, () => new Float64Array(36)), n = D.customers.length;
+      const main = [new Float64Array(n * nC), new Float64Array(n * nC)];
+      for (let i = D.monthStart[12]; i < D.monthStart[36]; i++) { const c = L.cust[i]; if (!AD.match(D.customers[c], f)) continue; const m = L.month[i], ch = L.chan[i]; by[ch][m] += L.net[i]; main[m >= 24 ? 1 : 0][c * nC + ch] += L.net[i]; }
+      const mainOf = (w, c) => { let b = -1, bv = 0; for (let k = 0; k < nC; k++) { const v = main[w][c * nC + k]; if (v > bv) { bv = v; b = k; } } return b; };
+      const flow = Array.from({ length: nC + 1 }, () => new Array(nC + 1).fill(0)); // last index = none / lost
+      const multi = [0, 0, 0, 0].map(() => ({ n: 0, v: 0 }));
+      for (let c = 0; c < n; c++) { const a = mainOf(0, c), b = mainOf(1, c); if (a < 0 && b < 0) continue; flow[a < 0 ? nC : a][b < 0 ? nC : b]++;
+        if (b >= 0) { let k = 0, v = 0; for (let ch = 0; ch < nC; ch++) if (main[1][c * nC + ch] > 0) { k++; v += main[1][c * nC + ch]; } const x = multi[Math.min(3, k)]; x.n++; x.v += v; } }
+      const tot = m => { let v = 0; for (let k = 0; k < nC; k++) v += by[k][m]; return v; };
+      const share = (k, a, b) => { let x = 0, t_ = 0; for (let m = a; m <= b; m++) { x += by[k][m]; t_ += tot(m); } return t_ ? x / t_ : 0; };
+      const digi = D.channels.map((k, i) => ['eshop', 'app', 'edi', 'autoRepl', 'portal', 'selfServe'].indexOf(k) >= 0 ? i : -1).filter(i => i >= 0);
+      const dShare = (a, b) => sum(digi, k => share(k, a, b));
+      return { by, tot, share, flow, multi, digi, d1: dShare(24, 35), d0: dShare(12, 23), nC };
+    });
+  };
+  // one customer: the profile the seller reads before a visit
+  AD.c360 = function (id) {
+    return SO._memo('c360|' + id, () => {
+      const c = D.customers[id]; if (!c) return null; const L = D.lines, nC = D.channels.length, P_ = D.meta.preset;
+      const mon = new Float64Array(36), grp = new Map(), ch = new Float64Array(nC);
+      for (let i = 0; i < L.n; i++) { if (L.cust[i] !== id) continue; const m = L.month[i]; mon[m] += L.net[i]; if (m >= 24) { const g = P_ === 'saas' ? L.prod[i] : D.products[L.prod[i]].cat; grp.set(g, (grp.get(g) || 0) + L.net[i]); ch[L.chan[i]] += L.net[i]; } }
+      const A = D.activities, vis = new Array(36).fill(0); for (let i = 0; i < A.n; i++) if (A.cust[i] === id && A.type[i] !== 1) vis[A.month[i]] += A.n_[i];
+      const deals = D.opps.filter(o => o.cust === id).sort((a, b) => b.created - a.created);
+      const sp = AD.space(), rowSp = sp.top.find(x => x.r.id === id), r = AD.cust().find(x => x.id === id);
+      return { c, mon, grp: [...grp.entries()].sort((a, b) => b[1] - a[1]), ch: Array.from(ch).map((v, k) => ({ k, v })).filter(x => x.v > 0).sort((a, b) => b.v - a.v), vis, deals, miss: rowSp ? rowSp.miss : [], r };
+    });
+  };
+
   // ------------------------------------------------------------ self-test
   const base = SO.selfTest;
   SO.selfTest = function () {

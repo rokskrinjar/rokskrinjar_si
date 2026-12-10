@@ -1337,3 +1337,15 @@ svg.afl .lpl { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharr
 svg.afl .lend.ok { fill: var(--pos); } svg.afl .lend.lo { fill: var(--neg); }
 @media print { body.app-print .anav, .afbar, .atabs, .ajump, header { display: none !important; } }
 svg.aflg .p { fill: var(--pos); } svg.aflg .n { fill: var(--neg); } svg.aflg .fc { opacity: .45; }
+/* A4 · pipeline and deals */
+.fn { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 6px; }
+.fnr { display: grid; grid-template-columns: 150px minmax(0, 1fr) 110px; gap: 10px; align-items: center; font: 13px var(--ui); }
+.fnb { position: relative; height: 22px; } .fnb i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; } .fnb i.v { background: color-mix(in srgb, var(--accent) 30%, var(--card)); } .fnb i.w { background: var(--accent); top: 5px; bottom: 5px; }
+.fnv { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .fnv small { display: block; font-weight: 400; color: var(--ink3); font-size: 11.5px; }
+.legend i.lg-wv { background: var(--accent); height: 6px; }
+svg.adg .pt { cursor: pointer; opacity: .8; } svg.adg .pt.dn { fill: var(--neg); } svg.adg .pt.nw { fill: var(--accent); } svg.adg .cy { stroke: var(--ink3); stroke-dasharray: 4 3; }
+.wlg { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 28px; }
+@media (max-width: 640px) { .fnr { grid-template-columns: 96px minmax(0, 1fr) 80px; } }
+.wlg .bars-h .row { grid-template-columns: minmax(0, 1fr) minmax(70px, 110px) 64px; }
+.bars-h .row .v, .bars-h .row .v * { white-space: nowrap; }
+.bars-h .row.clk { cursor: pointer; border-radius: 6px; padding: 2px 4px; } .bars-h .row.clk:hover { background: var(--sunk); }

@@ -20,12 +20,13 @@
       State.preset === 'saas' ? { renew: [{ wg: 'acRenew', w: 1 }] } : {}, { list: [{ wg: 'appCustomers', w: 1 }] }) },
     sellers: { grp: 'who', ch: [6, 7], filters: ['region', 'team'], sections: () => [{ id: 'league', blocks: [{ wg: 'asLeague', w: 1 }] }, { id: 'why', blocks: [{ wg: 'asVariance', w: 1 }] },
       { id: 'more', blocks: [{ wg: 'asExpected' }, { wg: 'asDiscount' }] }, { id: 'list', blocks: [{ wg: 'appSellers', w: 1 }] }] },
+    deals: { grp: 'who', ch: [9], filters: true, tabs: () => ({ funnel: [{ wg: 'adFunnel', w: 1 }], aging: [{ wg: 'adAging', w: 1 }], winloss: [{ wg: 'adWinLoss', w: 1 }], speed: [{ wg: 'adSpeed', w: 1 }], list: [{ wg: 'adList', w: 1 }] }) },
     fieldmap: { grp: 'who', ch: [6], filters: true, tabs: () => ({ map: [{ wg: 'afMap', w: 1 }], balance: [{ wg: 'afBalance', w: 1 }], capacity: [{ wg: 'afCapacity', w: 1 }], visits: [{ wg: 'afVisits', w: 1 }], ramp: [{ wg: 'afRamp', w: 1 }] }) },
     me: { grp: 'who', ch: [3, 22], blocks: () => [{ wg: 'appMe', w: 1 }] },
     prices: { grp: 'ind', only: ['distribution'], ch: [8], blocks: () => [{ wg: 'waterfall', w: 1 }, { wg: 'corridors', w: 1 }, { wg: 'seesaw', w: 1 }] },
     channels: { grp: 'ind', only: ['distribution'], ch: [10], blocks: () => [{ wg: 'cts', w: 1 }, { wg: 'credit' }, { wg: 'didChart' }] },
     renewals: { grp: 'ind', only: ['saas'], ch: [4, 5], blocks: () => [{ wg: 'atRisk', w: 1 }, { wg: 'cohorts' }, { wg: 'clv' }, { wg: 'pvmBridge', w: 1 }] },
-    deals: { grp: 'ind', only: ['projects'], ch: [9], blocks: () => [{ wg: 'pipeline', w: 1 }, { wg: 'forecast' }, { wg: 'backtest' }] },
+
     data: { grp: 'data', ch: [18, 19], blocks: () => [{ wg: 'pipeRuns', w: 1 }, { wg: 'dqScore', w: 1 }, { wg: 'catalog', w: 1 }] }
   };
   const GROUPS = ['run', 'rhythm', 'who', 'ind', 'data'];
