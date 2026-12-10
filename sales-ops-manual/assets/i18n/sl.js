@@ -979,7 +979,7 @@
   // ---------------- poglavje 17 · podatkovni model
   'ch.17.title': 'Podatkovni model', 'ch.17.blurb': 'Recept za analitiko: katere tabele voditi, kaj pomeni ena vrstica in kako se tabele povežejo.',
   'as.dqMin': 'Najmanjša izpolnjenost ključnega polja', 'src.m14': 'Običajna praksa: ključno polje je izpolnjeno v vsaj 95 % vrstic.',
-  'mod.data': 'Podatkovni model', 'mod.data.d': 'zemljevid, recept, testi podatkov', 'mod.data.lead': 'Standardni podatkovni model za priročnikom: tabele, ključi in povezave, recept v štirih korakih in testi podatkov na demo podjetju.',
+  'mod.data': 'Podatki', 'mod.data.d': 'model, viri, cevovod, kakovost', 'mod.data.lead': 'Podatki pod analitiko: model in njegov recept, sistemi zapisa in ujemanje, nočni cevovod in sledljivost, kakovost, katalog metrik in vloge za podatke.',
   'mod.data.map': 'Zemljevid', 'mod.data.recipe': 'Recept', 'mod.data.tests': 'Testi podatkov',
   'ch17.lead': 'Analitika se ne začne na nadzorni plošči, ampak v tabelah. To poglavje je recept: katere tabele voditi, kaj pomeni ena vrstica, kako se tabele povežejo in katera poglavja odpre vsaka od njih.',
   'ch17.s1.h': 'Dejstva in dimenzije',

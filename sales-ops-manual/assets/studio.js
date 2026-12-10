@@ -53,10 +53,15 @@
       registry: () => [{ wg: 'registry' }],
       cheat: () => [{ wg: 'cheatSheet' }],
       glossary: () => [{ wg: 'glossary' }] } },
-    data: { ch: 17, uses: ['dqMin', 'dqCorrupt'], tabs: {
+    data: { ch: 17, uses: ['dqMin', 'dqCorrupt', 'dupRate', 'codeMiss', 'loadRate', 'runStart', 'slaHour', 'failRate', 'lateRate', 'freshMin'], tabs: {
       map: () => [{ wg: 'dmMap' }],
       recipe: () => [{ wg: 'dmRecipe' }, { wg: 'dmBus' }],
-      tests: () => [{ wg: 'dmTests' }] } },
+      sources: () => [{ wg: 'sorMap' }, { wg: 'matchFunnel' }],
+      pipeline: () => [{ wg: 'pipeLayers' }, { wg: 'pipeRuns' }, { wg: 'lineage' }],
+      tests: () => [{ wg: 'dmTests' }],
+      quality: () => [{ wg: 'dqScore' }],
+      catalog: () => [{ wg: 'catalog' }],
+      roles: () => [{ wg: 'dgRaci' }] } },
     plan: { ch: 7, uses: ['h', 'u', 'tau', 'roadFactor', 'repCost', 'cTravel', 'rampTau', 'keepShare'], tabs: {
       wizard: () => [{ wg: 'planWizard' }],
       scenarios: () => [{ wg: 'planScenarios' }] } },

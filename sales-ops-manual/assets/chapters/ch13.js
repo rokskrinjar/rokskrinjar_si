@@ -41,7 +41,7 @@
     },
     formulas() {
       const m = SO.maturity(MAT.demo()), E = SO.evidence(), by = k => E.find(x => x.k === k);
-      return [{ id: 'matStage', inputs: { med: m.med, f: m.floorMin } }].concat(['cv', 'att', 'mape', 'leak', 'dq'].map(k => ({ id: by(k).fid, inputs: by(k).inputs })));
+      return [{ id: 'matStage', inputs: { med: m.med, f: m.floorMin } }].concat(['cv', 'att', 'mape', 'leak', 'match', 'fresh', 'dq'].map(k => ({ id: by(k).fid, inputs: by(k).inputs })));
     }
   };
 })();

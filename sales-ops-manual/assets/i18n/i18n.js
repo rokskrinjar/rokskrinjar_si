@@ -66,6 +66,6 @@
       return A.y === B.y ? ma + '–' + mb + ' ' + B.y : ma + ' ' + A.y + ' – ' + mb + ' ' + B.y;
     },
     date: day => { const d = new Date(Date.UTC(2023, 11, 1) + day * 864e5); return new Intl.DateTimeFormat(I.locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d); },
-    unit: (v, u) => u === 'eur' ? Fmt.eur(v) : u === 'eur2' ? Fmt.eur(v, 2) : u === 'months' ? Fmt.num(v, 1) + ' ' + I18N.t('ui.unit.months') :u === 'eurK' ? Fmt.eurK(v) : u === 'pct' ? Fmt.pct(v) : u === 'x' ? Fmt.x(v) : u === 'h' ? Fmt.h(v) : u === 'days' ? Fmt.days(v) : u === 'int' ? Fmt.int(v) : u === 'dec' ? Fmt.dec(v, 2) : u === 'dec1' ? Fmt.dec(v, 1) : u === 'dec3' ? Fmt.dec(v, 3) : u === 'logpt' ? Fmt.num(v * 100, 2) : Fmt.num(v, Math.abs(v) < 10 ? 2 : 0)
+    unit: (v, u) => u === 'eur' ? Fmt.eur(v) : u === 'eur2' ? Fmt.eur(v, 2) : u === 'months' ? Fmt.num(v, 1) + ' ' + I18N.t('ui.unit.months') :u === 'min' ? Fmt.num(v, v < 10 ? 1 : 0) + ' min' : u === 'eurK' ? Fmt.eurK(v) : u === 'pct' ? Fmt.pct(v) : u === 'x' ? Fmt.x(v) : u === 'h' ? Fmt.h(v) : u === 'days' ? Fmt.days(v) : u === 'int' ? Fmt.int(v) : u === 'dec' ? Fmt.dec(v, 2) : u === 'dec1' ? Fmt.dec(v, 1) : u === 'dec3' ? Fmt.dec(v, 3) : u === 'logpt' ? Fmt.num(v * 100, 2) : Fmt.num(v, Math.abs(v) < 10 ? 2 : 0)
   };
 })();

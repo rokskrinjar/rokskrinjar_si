@@ -45,7 +45,7 @@
   const GATES = [
     { ph: 'p0', k: 'sponsor' },
     { ph: 'p1', k: 'reconcile' }, { ph: 'p1', k: 'dq', m: true },
-    { ph: 'p2', k: 'rhythm3' }, { ph: 'p2', k: 'fcMeasured', m: true },
+    { ph: 'p2', k: 'rhythm3' }, { ph: 'p2', k: 'fcMeasured', m: true }, { ph: 'p2', k: 'fresh', m: true },
     { ph: 'p3', k: 'cv', m: true }, { ph: 'p3', k: 'att', m: true }, { ph: 'p3', k: 'leak', m: true },
     { ph: 'p4', k: 'skill', m: true }, { ph: 'p4', k: 'experiment' },
     { ph: 'p5', k: 'reassess' }
@@ -80,7 +80,7 @@
 
   // ------------------------------------------------------------ evidence from the demo data (five dimensions can be measured)
   SO.evidence = function () {
-    const key = ['ev', State.a('cvTarget'), State.a('attLo'), State.a('attHi'), State.a('mapeMax'), State.a('leakMax'), State.a('dqMin'), State.a('dqCorrupt')].join('|');
+    const key = ['ev', State.a('cvTarget'), State.a('attLo'), State.a('attHi'), State.a('mapeMax'), State.a('leakMax'), State.a('dqMin'), State.a('dqCorrupt'), State.a('dupRate'), State.a('codeMiss'), State.a('freshMin'), State.a('failRate'), State.a('lateRate'), State.a('loadRate'), State.a('runStart'), State.a('slaHour')].join('|');
     const P = D.meta.preset;
     return SO._memo(key, () => {
       const out = [];
@@ -92,6 +92,10 @@
         out.push({ dim: 'forecast', k: 'mape', fid: 'mape', inputs: { E: bt.ae, A: bt.A }, v: bt.wmape, bar, pass: bt.wmape <= bar, unit: 'pct', better: 'lower' }); }
       { const C = SO.corridors(), net = SO.l12net(), bar = State.a('leakMax'), v = net ? C.leak / net : 0;
         out.push({ dim: 'pricing', k: 'leak', fid: 'share', inputs: { x: C.leak, n: net }, v, bar, pass: v <= bar, unit: 'pct', better: 'lower' }); }
+      if (SO.sources) { const s = SO.sources(), bar = State.a('dqMin');
+        out.push({ dim: 'sources', k: 'match', fid: 'matchRate', inputs: { e: s.exact, m: s.byName, n: s.crm }, v: s.matchRate, bar, pass: s.matchRate >= bar, unit: 'pct', better: 'higher' }); }
+      if (SO.pipeRuns) { const r = SO.pipeRuns(), bar = State.a('freshMin');
+        out.push({ dim: 'pipelines', k: 'fresh', fid: 'freshness', inputs: { k: r.onTime, n: r.N }, v: r.fresh, bar, pass: r.fresh >= bar, unit: 'pct', better: 'higher' }); }
       { const q = SO.dq(), bar = State.a('dqMin');
         out.push({ dim: 'governance', k: 'dq', fid: 'dq', inputs: { v: q.valid, F: q.F, N: q.N }, v: q.dq, bar, pass: q.dq >= bar, unit: 'pct', better: 'higher' }); }
       return out.map(x => Object.assign(x, { preset: P }));
@@ -128,7 +132,7 @@
     return GATES.map(g => {
       const r = Object.assign({}, g);
       if (!g.m) { r.pass = !!tick[g.k]; return r; }
-      if (g.k === 'dq' || g.k === 'cv' || g.k === 'att' || g.k === 'leak') { const e = byK(g.k); Object.assign(r, { fid: e.fid, inputs: e.inputs, v: e.v, bar: e.bar, pass: e.pass, unit: e.unit, better: e.better }); }
+      if (g.k === 'dq' || g.k === 'cv' || g.k === 'att' || g.k === 'leak' || g.k === 'fresh') { const e = byK(g.k); Object.assign(r, { fid: e.fid, inputs: e.inputs, v: e.v, bar: e.bar, pass: e.pass, unit: e.unit, better: e.better }); }
       if (g.k === 'fcMeasured') { const e = byK('mape'); Object.assign(r, { fid: e.fid, inputs: e.inputs, v: e.v, bar: e.bar, pass: e.pass, unit: 'pct', better: 'lower' }); }
       if (g.k === 'skill') { const k = SO.fcSkill(); Object.assign(r, { fid: 'fcSkill', inputs: { Em: k.wm, En: k.wn }, v: k.skill, bar: 0, pass: k.skill > 0, unit: 'pct', better: 'higher' }); }
       return r;
@@ -156,7 +160,7 @@
     const rd = SO.roadmap(dm, 'mid'), rs = SO.roadmap(dm, 'small');
     ok('roadmap: phases follow each other and add up; a small company is faster', rd.phases.every((p, i) => i === 0 || Math.abs(p.start - rd.phases[i - 1].end) < 1e-9) && Math.abs(rd.phases[5].end - rd.total) < 1e-9 && rs.total < rd.total, { total: +rd.total.toFixed(2) });
     const ev = SO.evidence();
-    ok('evidence: five measured dimensions with finite values', ev.length === 5 && ev.every(x => isFinite(x.v)), ev.map(x => x.k + ':' + (+x.v.toFixed(3))));
+    ok('evidence: seven measured dimensions with finite values', ev.length === 7 && ev.every(x => isFinite(x.v)), ev.map(x => x.k + ':' + (+x.v.toFixed(3))));
     r.ok = r.results.every(x => x.ok);
     return r;
   };

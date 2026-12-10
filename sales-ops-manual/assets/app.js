@@ -10,7 +10,7 @@
 
   // Part I (1–12) explains what Sales Ops is, Part II (13–22) builds it step by step, Part III is the appendix.
   // The appendix has the internal number 23 and is shown as "A". Chapters that are not written yet are listed but not linked.
-  const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 23]);
+  const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 23]);
   const CH = [
     [1, '01-what-is-sales-ops'], [2, '02-where-it-sits'], [3, '03-functions'], [4, '04-revenue-algebra'], [5, '05-customers'], [6, '06-coverage-capacity'], [7, '07-targets-incentives'],
     [8, '08-pricing-margin'], [9, '09-forecasting'], [10, '10-omnichannel'], [11, '11-kpis-rhythm-tools'], [12, '12-ideas-other-industries'],
@@ -170,7 +170,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-prof]'); if (!b) return; const [k, i] = b.dataset.prof.split(':'); App.profile(k, +i, b); });
 
   // ------------------------------------------------------------ assumptions panel
-  const unitLabel = u => ({ h: 'h', pct: '%', eur: '€', x: '×', dec: '', days: t('ui.unit.days'), months: t('ui.unit.months') })[u] || '';
+  const unitLabel = u => ({ h: 'h', pct: '%', eur: '€', x: '×', dec: '', days: t('ui.unit.days'), months: t('ui.unit.months'), rpm: t('ui.unit.rpm') })[u] || '';
   App.openAssumptions = function (opener) {
     const used = App.page === 'chapter' && App.chapters[App.chapter] ? (App.chapters[App.chapter].uses || []) : App.page === 'studio' && App.studioUses ? App.studioUses() : [];
     const groups = {};
@@ -299,7 +299,7 @@
     const a = State.adef(id), v = State.a(id);
     if (a.unit === 'pct') return Fmt.pct(v, 1); if (a.unit === 'eur') return Fmt.eur(v); if (a.unit === 'h') return Fmt.num(v, v < 10 ? 2 : 0) + ' h'; if (a.unit === 'x') return Fmt.num(v, 2) + '×';
     if (a.unit === 'eurMap' || a.unit === 'lvlList') return Object.keys(v).length + ' ' + t('ui.values'); if (a.unit === 'hList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.hWeek');
-    if (a.unit === 'moList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.months'); return Fmt.num(v, 2);
+    if (a.unit === 'moList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.months'); if (a.unit === 'rpm') return Fmt.int(v); return Fmt.num(v, 2);
   }
   App.fmtA = fmtA;
 

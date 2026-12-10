@@ -54,7 +54,16 @@
     { id: 'leakMax', ch: 13, unit: 'pct', d: { distribution: .01, saas: .01, projects: .01 }, src: 'src.leakMax', min: 0, max: .1, step: .001 },
     { id: 'phaseMonths', ch: 14, unit: 'moList', d: { distribution: [1.5, 3, 5, 6, 9, 6], saas: [1.5, 3, 5, 6, 9, 6], projects: [1.5, 3, 5, 6, 9, 6] }, src: 'src.phaseMonths' },
     { id: 'sizeSmall', ch: 14, unit: 'x', d: { distribution: .6, saas: .6, projects: .6 }, src: 'src.size', min: .2, max: 1, step: .05 },
-    { id: 'sizeLarge', ch: 14, unit: 'x', d: { distribution: 1.5, saas: 1.5, projects: 1.5 }, src: 'src.size', min: 1, max: 3, step: .05 }
+    { id: 'sizeLarge', ch: 14, unit: 'x', d: { distribution: 1.5, saas: 1.5, projects: 1.5 }, src: 'src.size', min: 1, max: 3, step: .05 },
+    // Part II · data (ch 16 sources, ch 18 pipelines)
+    { id: 'dupRate', ch: 16, unit: 'pct', d: { distribution: .05, saas: .03, projects: .06 }, src: 'src.dupRate', min: 0, max: .3, step: .005 },
+    { id: 'codeMiss', ch: 16, unit: 'pct', d: { distribution: .04, saas: .02, projects: .06 }, src: 'src.codeMiss', min: 0, max: .3, step: .005 },
+    { id: 'loadRate', ch: 18, unit: 'rpm', d: { distribution: 5000, saas: 5000, projects: 5000 }, src: 'src.loadRate', min: 100, max: 100000, step: 100 },
+    { id: 'runStart', ch: 18, unit: 'h', d: { distribution: 1, saas: 1, projects: 1 }, src: 'src.runTimes', min: 0, max: 6, step: .5 },
+    { id: 'slaHour', ch: 18, unit: 'h', d: { distribution: 7, saas: 7, projects: 7 }, src: 'src.runTimes', min: 2, max: 12, step: .5 },
+    { id: 'failRate', ch: 18, unit: 'pct', d: { distribution: .03, saas: .03, projects: .03 }, src: 'src.failRate', min: 0, max: .5, step: .005 },
+    { id: 'lateRate', ch: 18, unit: 'pct', d: { distribution: .05, saas: .05, projects: .05 }, src: 'src.failRate', min: 0, max: .5, step: .005 },
+    { id: 'freshMin', ch: 18, unit: 'pct', d: { distribution: .95, saas: .95, projects: .95 }, src: 'src.freshMin', min: .5, max: 1, step: .01 }
   ];
 
   const S = window.State = {

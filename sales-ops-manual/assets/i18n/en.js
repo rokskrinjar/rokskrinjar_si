@@ -979,7 +979,7 @@
   // ---------------- chapter 17 · the data model
   'ch.17.title': 'The data model', 'ch.17.blurb': 'The recipe behind the analytics: which tables to keep, what one row means and how they connect.',
   'as.dqMin': 'Minimum fill rate of a critical field', 'src.m14': 'Common practice: a critical field filled in for at least 95 % of rows.',
-  'mod.data': 'Data model', 'mod.data.d': 'map, recipe, data tests', 'mod.data.lead': 'The standard data model behind the manual: tables, keys and joins, the recipe in four steps and the data tests on the demo company.',
+  'mod.data': 'Data', 'mod.data.d': 'model, sources, pipeline, quality', 'mod.data.lead': 'The data under the analytics: the model and its recipe, systems of record and matching, the nightly pipeline and lineage, quality, the metrics catalogue and data roles.',
   'mod.data.map': 'Map', 'mod.data.recipe': 'Recipe', 'mod.data.tests': 'Data tests',
   'ch17.lead': 'Analytics does not start in a dashboard; it starts in the tables. This chapter is the recipe: which tables to keep, what one row means, how the tables connect and which chapters each one opens.',
   'ch17.s1.h': 'Facts and dimensions',
