@@ -1237,3 +1237,9 @@ figure.cube .cd.pos { fill: var(--pos); } figure.cube .cd.neg { fill: var(--neg)
 .eqgrid .ident .ub small { max-width: 8.5em; }
 @media (max-width: 1100px) { .eqgrid .ident { flex-wrap: wrap; } }
 @media (max-width: 860px) { .eqgrid { grid-template-columns: minmax(0, 1fr); padding: 0 16px; } figure.cube { max-width: 280px; margin: 0 auto; } }
+
+/* ---------- chapter header illustration (transparent; the shadow follows the theme) */
+figure.chimg { float: right; width: 200px; margin: -6px 0 12px 24px; shape-outside: circle(50%); }
+figure.chimg img { display: block; width: 100%; height: auto; filter: drop-shadow(10px 12px 12px rgba(28, 27, 25, .22)); }
+[data-theme="dark"] figure.chimg img { filter: drop-shadow(10px 12px 14px rgba(0, 0, 0, .6)); }
+@media (max-width: 640px) { figure.chimg { float: none; width: 140px; margin: 0 auto 10px; } }

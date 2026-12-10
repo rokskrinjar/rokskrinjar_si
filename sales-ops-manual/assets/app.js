@@ -19,6 +19,8 @@
     [23, 'appendix-a-cheat-sheet', 3, 'A']
   ].map(([n, slug, part, label]) => ({ n, slug, part: part || 1, label: label || String(n), ready: READY.has(n) }));
   const N_CHAPTERS = CH.filter(c => c.part < 3).length;
+  // chapters with a header illustration (assets/images/chNN.webp, transparent, square; see PLAN-SLIKE.md)
+  const CH_IMG = new Set([1, 2, 3]);
 
   const App = window.App = {
     CH, chapters: {}, studioReady: true, esc,
@@ -298,6 +300,7 @@
         ${(spec.notes || []).map(k => `<div class="mnote">${App.md(k)}</div>`).join('')}
       </aside>
       <article>
+        ${CH_IMG.has(n) ? `<figure class="chimg" aria-hidden="true"><img src="${App.root}assets/images/ch${String(n).padStart(2, '0')}.webp" width="440" height="440" alt="" decoding="async"></figure>` : ''}
         <div class="kicker">${esc(App.chKicker(n))}${me.part < 3 ? ' · ' + esc(t('ui.part' + me.part + '.name')) : ''}</div>
         <h1>${esc(t('ch.' + n + '.title'))}</h1>
         <p class="lead">${App.md('ch' + String(n).padStart(2, '0') + '.lead')}</p>
