@@ -33,7 +33,7 @@
           <div class="kicker">${esc(t('cover.kicker'))}</div>
           <h1>${esc(t('cover.title1'))} <em>${esc(t('cover.title2'))}</em></h1>
           <p class="lead">${App.md('cover.lead')}</p>
-          <div class="cta"><a class="ib pri big" href="${App.chapterHref(1)}">${esc(t('cover.start'))}</a>${App.studioReady ? `<a class="ib big" href="${App.studioHref()}">${esc(t('cover.studio'))}</a>` : ''}</div>
+          <div class="cta"><a class="ib pri big" href="${App.chapterHref(1)}">${esc(t('cover.start'))}</a>${App.studioReady ? `<a class="ib big" href="${App.studioHref()}">${esc(t('cover.studio'))}</a>` : ''}<a class="ib big" href="${App.appHref()}">${esc(t('cover.app'))}</a></div>
         </div>
         <div class="wslot" data-w="hexMap" data-i="0"><div class="skel" style="min-height:300px">${esc(t('ui.generating'))}</div></div>
       </section>

@@ -33,6 +33,7 @@
     chapterHref(n, hash) { const c = CH.find(x => x.n === n); return App.root + 'chapters/' + c.slug + '.html' + App.q() + (hash ? '#' + hash : ''); },
     coverHref() { return App.root + 'index.html' + App.q(); },
     studioHref(mod) { return App.root + 'studio/index.html' + App.q() + (mod ? '#' + mod : ''); },
+    appHref(pg) { return App.root + 'app/index.html' + App.q() + (pg ? '#' + pg : ''); },
     // inline markup in i18n strings: **bold**, *italic*, {var} → provided HTML
     md(key, vars) {
       let s = esc(t(key)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
@@ -172,7 +173,7 @@
   // ------------------------------------------------------------ assumptions panel
   const unitLabel = u => ({ h: 'h', pct: '%', eur: '€', x: '×', dec: '', days: t('ui.unit.days'), months: t('ui.unit.months'), rpm: t('ui.unit.rpm') })[u] || '';
   App.openAssumptions = function (opener) {
-    const used = App.page === 'chapter' && App.chapters[App.chapter] ? (App.chapters[App.chapter].uses || []) : App.page === 'studio' && App.studioUses ? App.studioUses() : [];
+    const used = App.page === 'chapter' && App.chapters[App.chapter] ? (App.chapters[App.chapter].uses || []) : App.page === 'studio' && App.studioUses ? App.studioUses() : App.page === 'app' && App.appUses ? App.appUses() : [];
     const groups = {};
     State.A_DEFS.forEach(a => { if (a.only && a.only.indexOf(State.preset) < 0) return; (groups[a.ch] = groups[a.ch] || []).push(a); });
     const row = a => {
@@ -217,19 +218,21 @@
   App.ICON = ICON;
   const seg = (name, cur, opts, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button type="button" data-set="${name}" data-v="${v}" aria-pressed="${cur === v}">${esc(l)}</button>`).join('')}</div>`;
   function header() {
-    const chn = App.chapter, full = App.page === 'chapter' || App.page === 'studio';
+    const chn = App.chapter, full = App.page === 'chapter' || App.page === 'studio' || App.page === 'app', isApp = App.page === 'app';
     const nChanged = State.changedA().length;
     return `<a class="skip" href="#main">${esc(t('ui.skip'))}</a>
     <header class="top"><div class="in">
       <a class="brand" href="${App.coverHref()}">${t('ui.brandHtml')}</a>
-      ${chn ? `<span class="crumb hide-t">${esc(App.chKicker(chn))} · <b>${esc(t('ch.' + chn + '.title'))}</b></span>` : App.page === 'studio' ? `<span class="crumb hide-t"><b>${esc(t('ui.studio'))}</b></span>` : ''}
+      ${chn ? `<span class="crumb hide-t">${esc(App.chKicker(chn))} · <b>${esc(t('ch.' + chn + '.title'))}</b></span>` : App.page === 'studio' ? `<span class="crumb hide-t"><b>${esc(t('ui.studio'))}</b></span>` : isApp ? `<span class="crumb hide-t"><b>${esc(t('app.name'))}</b></span>${App.appBadge ? App.appBadge() : ''}` : ''}
       <span class="sp"></span>
       ${full ? seg('preset', State.preset, State.PRESETS.map(p => [p, t('preset.' + p)]), t('ui.industry')) : ''}
-      ${full ? seg('tone', State.tone, [['plain', t('ui.plain')], ['math', t('ui.math')]], t('ui.tone')) : ''}
+      ${full && !isApp ? seg('tone', State.tone, [['plain', t('ui.plain')], ['math', t('ui.math')]], t('ui.tone')) : ''}
       ${seg('lang', State.lang, [['en', 'EN'], ['sl', 'SL']], t('ui.language'))}
       <button type="button" class="ib" data-act="theme" aria-label="${esc(t(State.theme === 'dark' ? 'ui.lightTheme' : 'ui.darkTheme'))}">${State.theme === 'dark' ? ICON.sun : ICON.moon}</button>
       ${full ? `<button type="button" class="ib" data-act="assume" aria-label="${esc(t('ui.assumptions'))}">${ICON.gear}<span class="hide-m">${esc(t('ui.assumptions'))}</span>${nChanged ? `<span class="dot" title="${esc(t('ui.asChanged', { n: nChanged }))}"></span>` : ''}</button>` : ''}
-      ${App.studioReady && App.page !== 'studio' ? `<a class="ib pri" href="${App.studioHref(App.chapters[chn] && App.chapters[chn].module)}">${esc(t('ui.studio'))} →</a>` : ''}
+      ${isApp ? `<a class="ib hide-n" href="${App.studioHref()}">${esc(t('ui.studio'))}</a>` : ''}
+      ${App.page !== 'app' ? `<a class="ib hide-n" href="${App.appHref()}">${esc(t('app.short'))}</a>` : ''}
+      ${App.studioReady && App.page !== 'studio' && !isApp ? `<a class="ib pri" href="${App.studioHref(App.chapters[chn] && App.chapters[chn].module)}">${esc(t('ui.studio'))} →</a>` : ''}
     </div>${App.page === 'chapter' ? '<div class="progress"><i></i></div>' : ''}</header>`;
   }
   document.addEventListener('click', e => {
@@ -344,6 +347,10 @@
     } else if (App.page === 'cover') {
       app.innerHTML = header() + App.coverHtml();
       if (App.dataReady) { mountWidgets(null); App.coverAfter && App.coverAfter(); }
+    } else if (App.page === 'app') {
+      document.title = t('app.name') + ' — ' + t('ui.brand');
+      app.innerHTML = header() + App.appHtml();
+      if (App.dataReady) { mountWidgets(App.appSpec); App.appAfter && App.appAfter(); }
     } else if (App.page === 'studio') {
       document.title = t('ui.studio') + ' — ' + t('ui.brand');
       app.innerHTML = header() + App.studioHtml();
