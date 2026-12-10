@@ -79,6 +79,16 @@
       "permanent": true
     },
     {
+      "source": "/sales-ops-manual/chapters/13-cheat-sheet.html",
+      "destination": "/sales-ops-manual/chapters/appendix-a-cheat-sheet.html",
+      "permanent": true
+    },
+    {
+      "source": "/sales-ops-manual/chapters/14-data-model.html",
+      "destination": "/sales-ops-manual/chapters/17-data-model.html",
+      "permanent": true
+    },
+    {
       "source": "/((?!api(?:/|$))[^.]*[^./])",
       "destination": "/$1/",
       "permanent": true

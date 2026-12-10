@@ -24,7 +24,7 @@
     const ce = c => {
       const pr = State.progress.get(c.n);
       const st = pr >= .95 ? `<span class="st done">${esc(t('cover.read'))}</span>` : pr > .02 ? `<span class="st">${Fmt.pct(pr, 0)}</span>` : '<span class="st"></span>';
-      const inner = `<span class="n">${c.n}</span><span><h3>${esc(t('ch.' + c.n + '.title'))}</h3><p>${esc(t('ch.' + c.n + '.blurb'))}</p></span>${c.ready ? st : ''}`;
+      const inner = `<span class="n">${esc(c.label)}</span><span><h3>${esc(t('ch.' + c.n + '.title'))}</h3><p>${esc(t('ch.' + c.n + '.blurb'))}</p></span>${c.ready ? st : `<span class="st soon">${esc(t('cover.soon'))}</span>`}`;
       return c.ready ? `<a class="ce" href="${App.chapterHref(c.n)}">${inner}</a>` : `<div class="ce off" aria-disabled="true">${inner}</div>`;
     };
     return `<main class="cv" id="main">
@@ -41,7 +41,8 @@
       <section class="sec"><div class="sec-h"><h2>${esc(t('cover.pick.h'))}</h2><p>${esc(t('cover.pick.p'))}</p></div>
         <div class="inds">${State.PRESETS.map(ind).join('')}</div></section>
       <section class="sec"><div class="sec-h"><h2>${esc(t('cover.contents.h'))}</h2><p>${esc(t('cover.contents.p'))}</p></div>
-        <div class="contents">${App.CH.map(ce).join('')}</div></section>
+        ${[1, 2, 3].map(pt => `<div class="part"><div class="part-h"><span class="pk">${esc(t('ui.part' + pt))}</span><h3>${esc(t('ui.part' + pt + '.name'))}</h3><p>${esc(t('cover.part' + pt + '.p'))}</p></div>
+          <div class="contents">${App.CH.filter(c => c.part === pt).map(ce).join('')}</div></div>`).join('')}</section>
       <footer class="foot"><span>${esc(t('ui.footData'))}</span><span>${esc(t('ui.footPrivacy'))}</span></footer>
     </main>`;
   };

@@ -49,17 +49,21 @@
     lab: { ch: 12, get uses() { return ['delta', State.preset === 'saas' ? 'uRisk' : 'kappa']; }, tabs: {
       ideas: () => [{ wg: 'ideaCards' }],
       experiments: () => [{ wg: 'experiment' }, { dg: 'expSchema' }] } },
-    formulas: { ch: 13, uses: [], tabs: {
+    formulas: { ch: 23, uses: [], tabs: {
       registry: () => [{ wg: 'registry' }],
       cheat: () => [{ wg: 'cheatSheet' }],
       glossary: () => [{ wg: 'glossary' }] } },
-    data: { ch: 14, uses: ['dqMin', 'dqCorrupt'], tabs: {
+    data: { ch: 17, uses: ['dqMin', 'dqCorrupt'], tabs: {
       map: () => [{ wg: 'dmMap' }],
       recipe: () => [{ wg: 'dmRecipe' }, { wg: 'dmBus' }],
       tests: () => [{ wg: 'dmTests' }] } },
     plan: { ch: 7, uses: ['h', 'u', 'tau', 'roadFactor', 'repCost', 'cTravel', 'rampTau', 'keepShare'], tabs: {
       wizard: () => [{ wg: 'planWizard' }],
-      scenarios: () => [{ wg: 'planScenarios' }] } }
+      scenarios: () => [{ wg: 'planScenarios' }] } },
+    path: { ch: 14, uses: ['matDemo', 'phaseMonths', 'sizeSmall', 'sizeLarge', 'dqMin', 'cvTarget', 'mapeMax', 'attLo', 'attHi', 'leakMax'], tabs: {
+      assess: () => [{ wg: 'matQuiz' }, { wg: 'matProfile' }],
+      roadmap: () => [{ wg: 'pathGantt' }, { wg: 'pathSteps' }],
+      gates: () => [{ wg: 'pathGates' }] } }
   };
   function route() {
     const h = (location.hash || '').replace(/^#/, '').split('?')[0].split('/');
@@ -82,7 +86,7 @@
         <p class="snote">${esc(t('ui.studioNote', { preset: t('preset.' + State.preset) }))}</p></div></nav>
       <section class="smain">
         <div class="shead"><div><h1>${esc(t('mod.' + r.mod))}</h1><p class="lead">${esc(t('mod.' + r.mod + '.lead'))}</p></div>
-          ${ch && ch.ready ? `<a class="ib" href="${App.chapterHref(M.ch)}">${esc(t('ui.readChapter', { n: M.ch }))}</a>` : ''}</div>
+          ${ch && ch.ready ? `<a class="ib" href="${App.chapterHref(M.ch)}">${esc(App.chRead(M.ch))}</a>` : ''}</div>
         ${tabs}
         <div class="sgrid">${slots}</div>
       </section>

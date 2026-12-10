@@ -13,6 +13,7 @@
   const cache = new Map();
   SO.clear = () => cache.clear();
   const memo = (key, fn) => { const k = P() + '|' + key; if (!cache.has(k)) cache.set(k, fn()); return cache.get(k); };
+  SO._memo = memo;
 
   // ---------------------------------------------------------------- Ch 4 · revenue identity
   // Distribution: R = N·f·L̄·v̄ (period totals). SaaS: ARR = N·s̄·p̄ (month-end snapshot). Projects: R = N_won·Ā + R_service.

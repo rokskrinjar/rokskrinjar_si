@@ -41,10 +41,20 @@
     { id: 'autoReplFee', ch: 10, unit: 'eur', only: ['distribution'], d: { distribution: 45, saas: 0, projects: 0 }, src: 'src.demo', min: 0, max: 500, step: 5 },
     { id: 'reorderK', ch: 10, unit: 'eur', only: ['distribution', 'projects'], d: { distribution: 18, saas: 0, projects: 120 }, src: 'src.demo', min: 0, max: 1000, step: 1 },
     { id: 'holdPct', ch: 10, unit: 'pct', only: ['distribution', 'projects'], d: { distribution: .22, saas: 0, projects: .18 }, src: 'src.m102', min: .02, max: .6, step: .01 },
-    { id: 'dqMin', ch: 14, unit: 'pct', d: { distribution: .95, saas: .95, projects: .95 }, src: 'src.m14', min: .5, max: 1, step: .01 },
+    { id: 'dqMin', ch: 17, unit: 'pct', d: { distribution: .95, saas: .95, projects: .95 }, src: 'src.m14', min: .5, max: 1, step: .01 },
     { id: 'dqCorrupt', ch: 11, unit: 'pct', d: { distribution: .06, saas: .04, projects: .08 }, src: 'src.demo', min: 0, max: .5, step: .01 },
     { id: 'cvTarget', ch: 6, unit: 'pct', d: { distribution: .15, saas: .15, projects: .2 }, src: 'src.m63', min: .05, max: .5, step: .01 },
-    { id: 'keepShare', ch: 6, unit: 'pct', d: { distribution: .8, saas: .8, projects: .85 }, src: 'src.m63', min: .5, max: 1, step: .01 }
+    { id: 'keepShare', ch: 6, unit: 'pct', d: { distribution: .8, saas: .8, projects: .85 }, src: 'src.m63', min: .5, max: 1, step: .01 },
+    // Part II · maturity (ch 13) and roadmap (ch 14). Demo profile order: D1 strategy, D2 targets, D3 analytics, D4 forecast, D5 pricing,
+    // D6a sources, D6b pipelines, D6c governance, D6d tools, D7 process, D8 enablement
+    { id: 'matDemo', ch: 13, unit: 'lvlList', d: { distribution: [3, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], saas: [2, 3, 3, 3, 2, 3, 3, 3, 3, 3, 2], projects: [2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1] }, src: 'src.matDemo' },
+    { id: 'mapeMax', ch: 13, unit: 'pct', d: { distribution: .08, saas: .08, projects: .10 }, src: 'src.mapeMax', min: .01, max: .5, step: .005 },
+    { id: 'attLo', ch: 13, unit: 'pct', d: { distribution: .6, saas: .6, projects: .6 }, src: 'src.att', min: .2, max: 1, step: .05 },
+    { id: 'attHi', ch: 13, unit: 'pct', d: { distribution: .7, saas: .7, projects: .7 }, src: 'src.att', min: .2, max: 1, step: .05 },
+    { id: 'leakMax', ch: 13, unit: 'pct', d: { distribution: .01, saas: .01, projects: .01 }, src: 'src.leakMax', min: 0, max: .1, step: .001 },
+    { id: 'phaseMonths', ch: 14, unit: 'moList', d: { distribution: [1.5, 3, 5, 6, 9, 6], saas: [1.5, 3, 5, 6, 9, 6], projects: [1.5, 3, 5, 6, 9, 6] }, src: 'src.phaseMonths' },
+    { id: 'sizeSmall', ch: 14, unit: 'x', d: { distribution: .6, saas: .6, projects: .6 }, src: 'src.size', min: .2, max: 1, step: .05 },
+    { id: 'sizeLarge', ch: 14, unit: 'x', d: { distribution: 1.5, saas: 1.5, projects: 1.5 }, src: 'src.size', min: 1, max: 3, step: .05 }
   ];
 
   const S = window.State = {

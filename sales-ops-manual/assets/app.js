@@ -8,10 +8,17 @@
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const t = (k, v) => I18N.t(k, v);
 
+  // Part I (1–12) explains what Sales Ops is, Part II (13–22) builds it step by step, Part III is the appendix.
+  // The appendix has the internal number 23 and is shown as "A". Chapters that are not written yet are listed but not linked.
+  const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 23]);
   const CH = [
     [1, '01-what-is-sales-ops'], [2, '02-where-it-sits'], [3, '03-functions'], [4, '04-revenue-algebra'], [5, '05-customers'], [6, '06-coverage-capacity'], [7, '07-targets-incentives'],
-    [8, '08-pricing-margin'], [9, '09-forecasting'], [10, '10-omnichannel'], [11, '11-kpis-rhythm-tools'], [12, '12-ideas-other-industries'], [13, '13-cheat-sheet'], [14, '14-data-model']
-  ].map(([n, slug]) => ({ n, slug, ready: n <= 14 }));
+    [8, '08-pricing-margin'], [9, '09-forecasting'], [10, '10-omnichannel'], [11, '11-kpis-rhythm-tools'], [12, '12-ideas-other-industries'],
+    [13, '13-maturity-model', 2], [14, '14-roadmap', 2], [15, '15-first-90-days', 2], [16, '16-data-sources', 2], [17, '17-data-model', 2], [18, '18-data-pipelines', 2],
+    [19, '19-data-governance', 2], [20, '20-reports-to-decisions', 2], [21, '21-levers-in-order', 2], [22, '22-advanced', 2],
+    [23, 'appendix-a-cheat-sheet', 3, 'A']
+  ].map(([n, slug, part, label]) => ({ n, slug, part: part || 1, label: label || String(n), ready: READY.has(n) }));
+  const N_CHAPTERS = CH.filter(c => c.part < 3).length;
 
   const App = window.App = {
     CH, chapters: {}, studioReady: true, esc,
@@ -20,6 +27,9 @@
     chapter: +document.body.dataset.chapter || 0,
     q(extra) { const q = new URLSearchParams({ lang: State.lang, preset: State.preset, tone: State.tone }); if (State.theme === 'dark') q.set('theme', 'dark'); for (const k in extra || {}) q.set(k, extra[k]); return '?' + q.toString(); },
     chapterInfo: n => CH.find(c => c.n === n),
+    chLabel: n => { const c = CH.find(x => x.n === n); return c ? c.label : String(n); },
+    chKicker: n => { const c = CH.find(x => x.n === n); return c && c.part === 3 ? t('ui.appendixN', { n: c.label }) : t('ui.chapterN', { n }); },
+    chRead: n => { const c = CH.find(x => x.n === n); return c && c.part === 3 ? t('ui.readAppendix', { n: c.label }) : t('ui.readChapter', { n }); },
     chapterHref(n, hash) { const c = CH.find(x => x.n === n); return App.root + 'chapters/' + c.slug + '.html' + App.q() + (hash ? '#' + hash : ''); },
     coverHref() { return App.root + 'index.html' + App.q(); },
     studioHref(mod) { return App.root + 'studio/index.html' + App.q() + (mod ? '#' + mod : ''); },
@@ -32,7 +42,7 @@
   };
 
   // Studio modules; a module is linked only once it is built (no dead links)
-  App.MODULES = ['home', 'functions', 'revenue', 'customers', 'coverage', 'targets', 'pricing', 'forecast', 'channels', 'kpis', 'lab', 'formulas', 'data', 'plan'].map(k => ({ k, ready: ['home', 'functions', 'revenue', 'customers', 'coverage', 'targets', 'pricing', 'forecast', 'channels', 'kpis', 'lab', 'formulas', 'data', 'plan'].indexOf(k) >= 0 }));
+  App.MODULES = ['home', 'functions', 'revenue', 'customers', 'coverage', 'targets', 'pricing', 'forecast', 'channels', 'kpis', 'lab', 'plan', 'path', 'data', 'formulas'].map(k => ({ k, ready: true }));
 
   // ------------------------------------------------------------ widgets registry (used by diagrams and widgets)
   const W = window.W = { reg: {} };
@@ -169,23 +179,25 @@
       const v = State.a(a.id), ch = State.isChanged(a.id);
       const lab = `<label for="as-${a.id}">${esc(t('as.' + a.id))}${used.indexOf(a.id) >= 0 ? ` <span class="chip">${esc(t('ui.usedHere'))}</span>` : ''}</label>`;
       const reset = `<button type="button" class="rs" data-reset="${a.id}" ${ch ? '' : 'hidden'}>${esc(t('ui.reset'))}</button>`;
-      if (a.unit === 'eurMap' || a.unit === 'hList') {
-        const m = v, isH = a.unit === 'hList', lk = k => isH ? t('fn.' + (+k + 1) + '.name') : t('chan.' + State.preset + '.' + k);
-        return `<div class="as-r${ch ? ' ch' : ''}" data-as="${a.id}">${lab}${reset}<div class="as-map">${Object.keys(m).map(k => `<label for="as-${a.id}-${k}">${esc(lk(k))}</label><span class="ctl"><input id="as-${a.id}-${k}" type="number" step="${isH ? 0.5 : 0.1}" min="0" value="${m[k]}" data-asmap="${a.id}" data-k="${k}"><span class="u">${isH ? esc(t('ui.unit.hWeek')) : '€'}</span></span>`).join('')}</div><div class="src">${esc(t(a.src))}</div></div>`;
+      if (a.unit === 'eurMap' || a.unit === 'hList' || a.unit === 'lvlList' || a.unit === 'moList') {
+        const m = v, u = a.unit;
+        const lk = k => u === 'hList' ? t('fn.' + (+k + 1) + '.name') : u === 'lvlList' ? MAT.DIMS[k].code + ' · ' + t('mat.dim.' + MAT.DIMS[k].k) : u === 'moList' ? t('path.' + MAT.PHASES[k].k + '.name') : t('chan.' + State.preset + '.' + k);
+        const step = u === 'hList' || u === 'moList' ? 0.5 : u === 'lvlList' ? 1 : 0.1, unitS = u === 'hList' ? t('ui.unit.hWeek') : u === 'lvlList' ? t('mat.lvlUnit') : u === 'moList' ? t('ui.unit.months') : '€';
+        return `<div class="as-r${ch ? ' ch' : ''}" data-as="${a.id}">${lab}${reset}<div class="as-map">${Object.keys(m).map(k => `<label for="as-${a.id}-${k}">${esc(lk(k))}</label><span class="ctl"><input id="as-${a.id}-${k}" type="number" step="${step}" min="${u === 'lvlList' ? 1 : 0}"${u === 'lvlList' ? ' max="5"' : ''} value="${m[k]}" data-asmap="${a.id}" data-k="${k}"><span class="u">${esc(unitS)}</span></span>`).join('')}</div><div class="src">${esc(t(a.src))}</div></div>`;
       }
       const shown = a.unit === 'pct' ? +(v * 100).toFixed(2) : v;
       const step = a.unit === 'pct' ? +(a.step * 100).toFixed(2) : a.step;
       const mn = a.unit === 'pct' ? a.min * 100 : a.min, mx = a.unit === 'pct' ? a.max * 100 : a.max;
       return `<div class="as-r${ch ? ' ch' : ''}" data-as="${a.id}">${lab}<span class="ctl"><input id="as-${a.id}" type="number" step="${step}" min="${mn}" max="${mx}" value="${shown}" data-asid="${a.id}" data-unit="${a.unit}"><span class="u">${esc(unitLabel(a.unit))}</span>${reset}</span><div class="src">${esc(t(a.src))}</div></div>`;
     };
-    const html = `<div class="dr-s"><p>${App.md('ui.asIntro')}</p></div>` + Object.keys(groups).sort((a, b) => a - b).map(g => `<div class="as-g"><h3>${esc(t('ui.chapterN', { n: g }))} · ${esc(t('ch.' + g + '.title'))}</h3>${groups[g].map(row).join('')}</div>`).join('');
+    const html = `<div class="dr-s"><p>${App.md('ui.asIntro')}</p></div>` + Object.keys(groups).sort((a, b) => a - b).map(g => `<div class="as-g"><h3>${esc(App.chKicker(+g))} · ${esc(t('ch.' + g + '.title'))}</h3>${groups[g].map(row).join('')}</div>`).join('');
     const foot = `<button type="button" class="ib" data-reset="__all">${esc(t('ui.resetAll'))}</button>`;
     App.drawer.open({ kicker: t('ui.assumptions'), title: t('ui.asTitle', { preset: t('preset.' + State.preset) }), html, foot, opener, cls: 'as-dr' });
   };
   document.addEventListener('change', e => {
     const i = e.target;
     if (i.dataset.asid) { const a = State.adef(i.dataset.asid); let v = parseFloat(i.value); if (!isFinite(v)) return; if (a.unit === 'pct') v /= 100; v = Math.min(a.max ?? Infinity, Math.max(a.min ?? -Infinity, v)); State.setA(a.id, v); refreshAsRow(a.id); }
-    if (i.dataset.asmap) { const id = i.dataset.asmap, old = State.a(id), cur = Array.isArray(old) ? old.slice() : Object.assign({}, old); const v = parseFloat(i.value); if (!isFinite(v) || v < 0) return; cur[i.dataset.k] = v; State.setA(id, cur); refreshAsRow(id); }
+    if (i.dataset.asmap) { const id = i.dataset.asmap, old = State.a(id), cur = Array.isArray(old) ? old.slice() : Object.assign({}, old); let v = parseFloat(i.value); if (!isFinite(v) || v < 0) return; if (State.adef(id).unit === 'lvlList') v = Math.min(5, Math.max(1, Math.round(v))); cur[i.dataset.k] = v; State.setA(id, cur); refreshAsRow(id); }
   });
   document.addEventListener('click', e => {
     const r = e.target.closest('[data-reset]'); if (!r) return;
@@ -210,7 +222,7 @@
     return `<a class="skip" href="#main">${esc(t('ui.skip'))}</a>
     <header class="top"><div class="in">
       <a class="brand" href="${App.coverHref()}">${t('ui.brandHtml')}</a>
-      ${chn ? `<span class="crumb hide-t">${esc(t('ui.chapterN', { n: chn }))} · <b>${esc(t('ch.' + chn + '.title'))}</b></span>` : App.page === 'studio' ? `<span class="crumb hide-t"><b>${esc(t('ui.studio'))}</b></span>` : ''}
+      ${chn ? `<span class="crumb hide-t">${esc(App.chKicker(chn))} · <b>${esc(t('ch.' + chn + '.title'))}</b></span>` : App.page === 'studio' ? `<span class="crumb hide-t"><b>${esc(t('ui.studio'))}</b></span>` : ''}
       <span class="sp"></span>
       ${full ? seg('preset', State.preset, State.PRESETS.map(p => [p, t('preset.' + p)]), t('ui.industry')) : ''}
       ${full ? seg('tone', State.tone, [['plain', t('ui.plain')], ['math', t('ui.math')]], t('ui.tone')) : ''}
@@ -241,7 +253,7 @@
     }
     if (b.wg || b.dg) return `<div class="wslot" data-w="${b.wg || b.dg}" data-i="${idx}"><div class="${b.dg ? 'dg' : 'wg'}"><div class="${b.dg ? '' : 'wg-b'}"><div class="skel">${esc(t('ui.generating'))}</div></div></div></div>`;
     if (b.lens) return `<section class="lens" id="lens" aria-labelledby="lens-h"><div class="lens-h" id="lens-h">${ICON.lens}${esc(t('ui.lens'))}${seg('preset', State.preset, State.PRESETS.map(p => [p, t('preset.' + p)]), t('ui.industry'))}</div><div class="lens-b" data-lens>${App.dataReady ? lensHtml(spec) : `<div class="skel">${esc(t('ui.generating'))}</div>`}</div></section>`;
-    if (b.formulas) return `<h2 id="formulas"><span class="n">${spec.n}.${b.num || ''}</span>${esc(t('ui.formulasHere'))}</h2><div class="flist" data-flist>${App.dataReady ? flistHtml(spec) : ''}</div>`;
+    if (b.formulas) return `<h2 id="formulas"><span class="n">${App.chLabel(spec.n)}.${b.num || ''}</span>${esc(t('ui.formulasHere'))}</h2><div class="flist" data-flist>${App.dataReady ? flistHtml(spec) : ''}</div>`;
     if (b.studio) return App.studioReady ? `<div class="studio"><span><b>${esc(t('ui.openStudio'))}</b> ${esc(t(b.studio))}</span><a class="ib" href="${App.studioHref(b.module)}">${esc(t('ui.openModule'))}</a></div>` : '';
     return '';
   }
@@ -257,20 +269,22 @@
     }).join('');
   }
   function chapterHtml(spec) {
-    const n = spec.n, prev = n > 1 ? CH[n - 2] : null, next = n < CH.length ? CH[n] : null;
+    // previous and next among the chapters that are written; the cover closes both ends
+    const n = spec.n, rd = CH.filter(c => c.ready), at = rd.findIndex(c => c.n === n), prev = at > 0 ? rd[at - 1] : null, next = at >= 0 && at < rd.length - 1 ? rd[at + 1] : null;
     const secs = spec.blocks.filter(b => b.sec);
     const tocItems = secs.map(b => `<li><a href="#${b.sec}">${b.num ? b.num + ' ' : ''}${esc(t(b.h))}</a></li>`).join('') + (spec.blocks.some(b => b.lens) ? `<li><a href="#lens">${esc(t('ui.lens'))}</a></li>` : '') + `<li><a href="#formulas">${esc(t('ui.formulasHere'))}</a></li>`;
     const nW = spec.blocks.filter(b => b.wg || b.dg).length;
     const uses = spec.uses || [];
     const per = App.dataReady ? SO.label('ytd') + ' · ' + SO.label('pytd') : '';
-    const pn = (c, dir) => c ? (c.ready ? `<a href="${App.chapterHref(c.n)}"><small>${esc(t(dir))}</small><span class="t">${c.n} · ${esc(t('ch.' + c.n + '.title'))}</span></a>` : `<span class="off"><small>${esc(t(dir))}</small><span class="t">${c.n} · ${esc(t('ch.' + c.n + '.title'))}</span></span>`) : `<a href="${App.coverHref()}"><small>${esc(t(dir))}</small><span class="t">${esc(t('ui.contents'))}</span></a>`;
+    const pn = (c, dir) => c ? `<a href="${App.chapterHref(c.n)}"><small>${esc(t(dir))}</small><span class="t">${esc(c.label)} · ${esc(t('ch.' + c.n + '.title'))}</span></a>` : `<a href="${App.coverHref()}"><small>${esc(t(dir))}</small><span class="t">${esc(t('ui.contents'))}</span></a>`;
+    const me = CH.find(c => c.n === n), lab = me.label;
     return `<main class="page" id="main">
-      <aside class="margin"><div class="bignum" aria-hidden="true">${n}</div>
-        <div class="meta"><span>${t('ui.chapterOf', { n: '<b>' + n + '</b>' })}</span><span>${t('ui.readMeta', { min: '<b>' + spec.read + '</b>', w: nW })}</span><span>${t('ui.liveData', { preset: '<b>' + esc(t('preset.' + State.preset)) + '</b>' })}${per ? '<br>' + esc(per) : ''}</span></div>
+      <aside class="margin"><div class="bignum" aria-hidden="true">${esc(lab)}</div>
+        <div class="meta"><span>${me.part === 3 ? t('ui.appendixOf', { n: '<b>' + esc(lab) + '</b>' }) : t('ui.chapterOf', { n: '<b>' + n + '</b>', total: N_CHAPTERS, part: t('ui.part' + me.part) })}</span><span>${t('ui.readMeta', { min: '<b>' + spec.read + '</b>', w: nW })}</span><span>${t('ui.liveData', { preset: '<b>' + esc(t('preset.' + State.preset)) + '</b>' })}${per ? '<br>' + esc(per) : ''}</span></div>
         ${(spec.notes || []).map(k => `<div class="mnote">${App.md(k)}</div>`).join('')}
       </aside>
       <article>
-        <div class="kicker">${esc(t('ui.chapterN', { n }))}</div>
+        <div class="kicker">${esc(App.chKicker(n))}${me.part < 3 ? ' · ' + esc(t('ui.part' + me.part + '.name')) : ''}</div>
         <h1>${esc(t('ch.' + n + '.title'))}</h1>
         <p class="lead">${App.md('ch' + String(n).padStart(2, '0') + '.lead')}</p>
         <details class="toc-m"><summary>${esc(t('ui.onThisPage'))}</summary><ol>${tocItems}</ol></details>
@@ -284,7 +298,8 @@
   function fmtA(id) {
     const a = State.adef(id), v = State.a(id);
     if (a.unit === 'pct') return Fmt.pct(v, 1); if (a.unit === 'eur') return Fmt.eur(v); if (a.unit === 'h') return Fmt.num(v, v < 10 ? 2 : 0) + ' h'; if (a.unit === 'x') return Fmt.num(v, 2) + '×';
-    if (a.unit === 'eurMap') return Object.keys(v).length + ' ' + t('ui.values'); if (a.unit === 'hList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.hWeek'); return Fmt.num(v, 2);
+    if (a.unit === 'eurMap' || a.unit === 'lvlList') return Object.keys(v).length + ' ' + t('ui.values'); if (a.unit === 'hList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.hWeek');
+    if (a.unit === 'moList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.months'); return Fmt.num(v, 2);
   }
   App.fmtA = fmtA;
 
