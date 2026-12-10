@@ -23,6 +23,8 @@
     { id: 'uRisk', ch: 5, unit: 'pct', only: ['saas'], d: { distribution: .6, saas: .6, projects: .6 }, src: 'src.uRisk', min: .2, max: .9, step: .05 },
     { id: 'bResp', ch: 6, unit: 'dec', only: ['saas', 'projects'], d: { distribution: .2, saas: .25, projects: .12 }, src: 'src.bResp', min: .02, max: .8, step: .01 },
     { id: 'kappa', ch: 5, unit: 'x', d: { distribution: 2.5, saas: 2.5, projects: 2 }, src: 'src.m53', min: 1.2, max: 5, step: .1 },
+    { id: 'dropMin', ch: 5, unit: 'pct', d: { distribution: .25, saas: .2, projects: .3 }, src: 'src.dropMin', min: .05, max: .9, step: .05 },
+    { id: 'spaceMin', ch: 5, unit: 'pct', d: { distribution: .5, saas: .4, projects: .5 }, src: 'src.spaceMin', min: .1, max: 1, step: .05 },
     { id: 'delta', ch: 1, unit: 'pct', d: { distribution: .08, saas: .10, projects: .08 }, src: 'src.m54', min: 0, max: .25, step: .005 },
     { id: 'alpha', ch: 7, unit: 'pct', d: { distribution: .65, saas: .6, projects: .7 }, src: 'src.m71', min: 0, max: 1, step: .05 },
     { id: 'buffer', ch: 7, unit: 'x', d: { distribution: 1.03, saas: 1.03, projects: 1.05 }, src: 'src.m71', min: 1, max: 1.15, step: .005 },

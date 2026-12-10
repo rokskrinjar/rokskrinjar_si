@@ -1,0 +1,165 @@
+/* Sales Ops Manual · engine of the Sales Ops App (Year 1): the same demo data D, read through one filter shared by every
+   page of the App (region, segment, team). The manual keeps using SO.* on the whole company; the App reads AD.* so that
+   every view answers for the slice the reader picked. Results are memoised per filter. Texts are in i18n (app.*). */
+(function () {
+  'use strict';
+  const P = () => D.meta.preset, M = 36;
+  const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
+  const AD = window.AD = {};
+
+  // ------------------------------------------------------------ the filter
+  const EMPTY = { region: -1, seg: -1, team: -1 };
+  const lsKey = () => 'appF.' + State.preset;
+  AD.f = () => Object.assign({}, EMPTY, State.LS.get(lsKey()) || {});
+  AD.setF = patch => { const f = Object.assign(AD.f(), patch); State.LS.set(lsKey(), f); };
+  AD.clearF = () => State.LS.set(lsKey(), Object.assign({}, EMPTY));
+  AD.fKey = () => { const f = AD.f(); return [P(), f.region, f.seg, f.team].join('|'); };
+  AD.isF = () => { const f = AD.f(); return f.region >= 0 || f.seg >= 0 || f.team >= 0; };
+  // teams = the managers of the customer-facing sellers
+  AD.teams = () => SO._memo('adTeams', () => D.reps.filter(r => r.role === 'manager').map(r => ({ id: r.id, name: r.name })));
+  const ownerTeam = c => { const o = D.reps[SO.ownerOf(c)]; return o ? (o.role === 'manager' ? o.id : o.manager) : null; };
+  AD.match = (c, f) => (f.region < 0 || c.region === f.region) && (f.seg < 0 || c.segment === f.seg) && (f.team < 0 || ownerTeam(c) === f.team);
+  const memo = (k, fn) => SO._memo('ad|' + k + '|' + AD.fKey(), fn);
+
+  // ------------------------------------------------------------ customers: value now and a year ago, class, risk reasons
+  // value: revenue of the last 12 months (SaaS: ARR at the last month end); a year ago: the 12 months before (SaaS: ARR then)
+  AD.cust = function () {
+    return memo('cust|' + State.a('kappa') + '|' + State.a('uRisk') + '|' + State.a('dropMin'), () => {
+      const f = AD.f(), saas = P() === 'saas', v1 = SO.custValue(), v0 = saas ? SO.custRev(23, 23).map(x => x * 12) : SO.custRev(12, 23);
+      const cls = SO.abc().cls, wal = new Map(SO.wallet().rows.map(r => [r.id, r]));
+      const silent = new Set(SO.atRisk().rows.map(r => r.id));
+      const leak = new Set((SO.todo().all || []).filter(x => x.type === 'leak').map(x => x.cust));
+      // visits in the last quarter by customer
+      const A = D.activities, vis = new Uint8Array(D.customers.length); for (let i = 0; i < A.n; i++) if (A.month[i] >= 33 && A.cust[i] !== 65535 && A.type[i] !== 1) vis[A.cust[i]] = 1;
+      const drop = State.a('dropMin'), rows = [];
+      D.customers.forEach(c => {
+        if (!AD.match(c, f)) return; const a = v1[c.id], b = v0[c.id]; if (a <= 0 && b <= 0) return;
+        const own = D.reps[SO.ownerOf(c)], k = cls[c.id];
+        const why = [];
+        // reasons are flagged for A and B customers: that is where the value is and where a call pays off
+        if (a > 0 && k != null && k <= 1) {
+          if (silent.has(c.id)) why.push('silent');
+          // a fall counts for A and B customers; small customers swing too much from year to year to call it a decline
+          if (b > 0 && a < b * (1 - drop)) why.push('declining');
+          if (k === 0 && !vis[c.id] && !saas) why.push('noVisit');
+          if (own && own.left !== null) why.push('vacant');
+          if (leak.has(c.id)) why.push('price');
+        }
+        const w = wal.get(c.id);
+        rows.push({ id: c.id, c, v: a, v0: b, d: a - b, g: b > 0 ? a / b - 1 : null, k: k == null ? -1 : k, gap: w ? w.gap : 0, W: w ? w.W : 0, why, risk: why.length > 0, owner: own || null, active: a > 0 });
+      });
+      return rows;
+    });
+  };
+  // headline numbers of the slice
+  AD.custSum = function () {
+    return memo('custSum', () => {
+      const R = AD.cust(), act = R.filter(r => r.active), was = R.filter(r => r.v0 > 0);
+      const dn = act.filter(r => r.why.indexOf('declining') >= 0), rk = act.filter(r => r.risk);
+      return { n1: act.length, n0: was.length, V1: sum(R, r => r.v), V0: sum(R, r => r.v0), nDown: dn.length, vDown: sum(dn, r => r.v0 - r.v), nRisk: rk.length, vRisk: sum(rk, r => r.v),
+        aDown: dn.filter(r => r.k === 0).length };
+    });
+  };
+  // where the change came from: by segment and by region (sum of value now − a year ago)
+  AD.custMoves = function () {
+    return memo('custMoves', () => {
+      const R = AD.cust(), by = key => { const m = new Map(); R.forEach(r => { const k = r.c[key]; const x = m.get(k) || { k, d: 0, v: 0, v0: 0, n: 0 }; x.d += r.d; x.v += r.v; x.v0 += r.v0; x.n++; m.set(k, x); }); return [...m.values()].sort((a, b) => a.d - b.d); };
+      return { seg: by('segment'), region: by('region') };
+    });
+  };
+
+  // ------------------------------------------------------------ ABC and RFM, now and a year ago (migration)
+  AD.rfm = function () {
+    return memo('rfm', () => {
+      if (P() === 'saas') return { applicable: false };
+      const L = D.lines, R = AD.cust(), ids = new Set(R.map(r => r.id)), n = D.customers.length;
+      const end1 = D.meta.months[35].start + 30, end0 = D.meta.months[24].start - 1;
+      // last order day and orders in the 12 months before each cut-off
+      const last1 = new Int32Array(n).fill(-1), last0 = new Int32Array(n).fill(-1), f1 = new Uint16Array(n), f0 = new Uint16Array(n), m1 = new Float64Array(n), m0 = new Float64Array(n);
+      for (let i = 0; i < L.n; i++) { const c = L.cust[i], mo = L.month[i], d = L.day[i]; if (!ids.has(c)) continue;
+        if (mo <= 35) { if (d > last1[c]) last1[c] = d; if (mo >= 24) { m1[c] += L.net[i]; if (L.first[i]) f1[c]++; } }
+        if (mo <= 23) { if (d > last0[c]) last0[c] = d; if (mo >= 12) { m0[c] += L.net[i]; if (L.first[i]) f0[c]++; } } }
+      const score = (last, fr, mon, end) => {
+        const rows = []; ids.forEach(c => { if (last[c] < 0 || mon[c] <= 0) return; rows.push({ id: c, r: end - last[c], f: fr[c] || 1, m: mon[c] }); });
+        const q = (key, asc) => { const s = rows.slice().sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]); s.forEach((x, i) => { x[key + 'q'] = 5 - Math.floor(i * 5 / s.length); }); };
+        q('r', true); q('f', false); q('m', false);
+        const map = new Map(); rows.forEach(x => { x.seg = x.rq >= 4 && x.fq >= 4 && x.mq >= 4 ? 'champ' : x.rq <= 2 && x.fq >= 4 && x.mq >= 4 ? 'slip' : x.rq >= 4 && x.fq <= 2 ? 'newc' : x.rq <= 2 && x.fq <= 2 ? 'sleep' : 'core'; map.set(x.id, x); });
+        return { rows, map };
+      };
+      const now = score(last1, f1, m1, end1), then = score(last0, f0, m0, end0);
+      const grid = Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => ({ n: 0, m: 0 })));
+      now.rows.forEach(x => { const g = grid[5 - x.rq][x.fq - 1]; g.n++; g.m += x.m; });
+      const SEG = ['champ', 'core', 'newc', 'slip', 'sleep'], mig = {}; SEG.concat(['none']).forEach(a => { mig[a] = {}; SEG.concat(['lost']).forEach(b => { mig[a][b] = 0; }); });
+      ids.forEach(c => { const a = then.map.get(c), b = now.map.get(c); const fa = a ? a.seg : 'none', fb = b ? b.seg : 'lost'; if (fa === 'none' && fb === 'lost') return; mig[fa][fb]++; });
+      const segs = {}; now.rows.forEach(x => { const s = segs[x.seg] = segs[x.seg] || { n: 0, m: 0 }; s.n++; s.m += x.m; });
+      return { applicable: true, grid, mig, segs, SEG, n: now.rows.length };
+    });
+  };
+  AD.abc = function () {
+    return memo('abc', () => {
+      const R = AD.cust().filter(r => r.active), by = [0, 1, 2].map(k => ({ k, n: 0, v: 0 }));
+      R.forEach(r => { if (r.k >= 0) { by[r.k].n++; by[r.k].v += r.v; } });
+      const N = sum(by, b => b.n), V = sum(by, b => b.v);
+      // Lorenz curve of the slice
+      const vals = R.map(r => r.v).sort((a, b) => b - a), pts = [[0, 0]]; let cum = 0; vals.forEach((x, i) => { cum += x; if (i % Math.max(1, Math.floor(vals.length / 60)) === 0 || i === vals.length - 1) pts.push([(i + 1) / vals.length, V ? cum / V : 0]); });
+      const top20 = vals.slice(0, Math.ceil(vals.length * .2)).reduce((s, x) => s + x, 0);
+      return { by, N, V, pts, top20: V ? top20 / V : 0, n20: Math.ceil(vals.length * .2) };
+    });
+  };
+
+  // ------------------------------------------------------------ new and lost customers, causes, survival by cohort
+  AD.flow = function () {
+    return memo('flow', () => {
+      const R = AD.cust(), saas = P() === 'saas', k = saas ? 1 : 1;
+      const nw = R.filter(r => r.c.acquired >= 24 && r.v > 0), lost = R.filter(r => r.v0 > 0 && r.v <= 0), stay = R.filter(r => r.v0 > 0 && r.v > 0);
+      const back = R.filter(r => r.v0 <= 0 && r.v > 0 && r.c.acquired < 24);
+      const causes = {}; lost.forEach(r => { const cs = r.c.churnCause || 'silent'; const x = causes[cs] = causes[cs] || { n: 0, v: 0 }; x.n++; x.v += r.v0; });
+      // survival by acquisition quarter: share of the cohort not churned k months after acquisition
+      const C = [], cohort = R.map(r => r.c).filter(c => c.acquired >= 0 && c.acquired <= 32);
+      for (let q = 0; q < 11; q++) { const cs = cohort.filter(c => Math.floor(c.acquired / 3) === q); if (!cs.length) continue; const row = []; for (let m = 0; m <= 33 - q * 3; m += 3) row.push(cs.filter(c => c.churned === null || c.churned - c.acquired > m).length / cs.length); C.push({ q, n: cs.length, row }); }
+      return { nw, lost, stay, back, causes, cohorts: C, V0: sum(R, r => r.v0), Vnew: sum(nw, r => r.v), Vback: sum(back, r => r.v), Vlost: sum(lost, r => r.v0), Vstay: sum(stay, r => r.v - r.v0), k };
+    });
+  };
+
+  // ------------------------------------------------------------ white space: who in the slice buys which group, against the segment
+  AD.space = function () {
+    return memo('space', () => {
+      const L = D.lines, R = AD.cust().filter(r => r.active), ids = new Set(R.map(r => r.id)), saas = P() === 'saas';
+      const grp = p => saas ? p : P() === 'distribution' ? D.products[p].cat : D.products[p].cat;
+      const G = saas ? D.products.length : D.cats.length, bought = new Map();
+      const a = saas ? 35 : 24; for (let i = D.monthStart[a]; i < D.monthStart[36]; i++) { const c = L.cust[i]; if (!ids.has(c)) continue; let s = bought.get(c); if (!s) { s = new Set(); bought.set(c, s); } s.add(grp(L.prod[i])); }
+      const segs = D.segments.map((s, i) => i), pen = segs.map(() => new Array(G).fill(0)), nSeg = segs.map(() => 0);
+      R.forEach(r => { const s = bought.get(r.id); nSeg[r.c.segment]++; if (s) s.forEach(g => pen[r.c.segment][g]++); });
+      const share = pen.map((row, i) => row.map(x => nSeg[i] ? x / nSeg[i] : 0));
+      // missing groups: bought by at least the bar share of the segment, not by this customer
+      const bar = State.a('spaceMin'), top = R.map(r => { const s = bought.get(r.id) || new Set(); const miss = []; for (let g = 0; g < G; g++) if (!s.has(g) && share[r.c.segment][g] >= bar) miss.push(g); return { r, miss }; }).filter(x => x.miss.length).sort((x, y) => y.r.gap - x.r.gap);
+      const gapSeg = segs.map(i => ({ k: i, gap: sum(R.filter(r => r.c.segment === i), r => r.gap), W: sum(R.filter(r => r.c.segment === i), r => r.W), v: sum(R.filter(r => r.c.segment === i), r => r.v) })).filter(x => x.W > 0).sort((x, y) => y.gap - x.gap);
+      return { G, share, nSeg, top, gapSeg, gap: sum(R, r => r.gap), W: sum(R, r => r.W), V: sum(R, r => r.v), nMiss: top.length };
+    });
+  };
+
+  // ------------------------------------------------------------ SaaS: renewals of the next twelve months by health
+  AD.renewals = function () {
+    return memo('renew|' + State.a('uRisk'), () => {
+      if (P() !== 'saas') return null;
+      const th = State.a('uRisk'), months = Array.from({ length: 12 }, (_, i) => ({ m: 36 + i, ok: 0, mid: 0, low: 0, n: 0 }));
+      AD.cust().forEach(r => { const c = r.c; if (!r.active || c.renewalDate == null || c.renewalDate < 36 || c.renewalDate > 47) return; const u = c.usage ? (c.usage[33] + c.usage[34] + c.usage[35]) / 3 : null; const b = months[c.renewalDate - 36]; const k = u == null ? 'mid' : u < th ? 'low' : u < (1 + th) / 2 ? 'mid' : 'ok'; b[k] += r.v; b.n++; });
+      return { months, low: sum(months, x => x.low), all: sum(months, x => x.ok + x.mid + x.low) };
+    });
+  };
+
+  // ------------------------------------------------------------ self-test
+  const base = SO.selfTest;
+  SO.selfTest = function () {
+    const r = base.apply(this, arguments), ok = (name, cond, detail) => r.results.push({ name, ok: !!cond, detail });
+    const keep = State.LS.get(lsKey()); State.LS.set(lsKey(), Object.assign({}, EMPTY));
+    try {
+      const R = AD.cust(), s = AD.custSum();
+      ok('app: unfiltered customers add up to the company (last 12 months)', Math.abs(s.V1 - SO.custValue().reduce((a, x) => a + (x > 0 ? x : 0), 0)) < 1 + s.V1 * 1e-9, { V1: Math.round(s.V1) });
+      const mv = AD.custMoves(); ok('app: change by segment adds up to the total change', Math.abs(sum(mv.seg, x => x.d) - (s.V1 - s.V0)) < 1, {});
+      const fl = AD.flow(); ok('app: customer flow is consistent (stay + new + back + lost)', fl.stay.length + fl.nw.length + fl.back.length + fl.lost.length <= R.length, {});
+    } finally { State.LS.set(lsKey(), keep || Object.assign({}, EMPTY)); }
+    r.ok = r.results.every(x => x.ok);
+    return r;
+  };
+})();

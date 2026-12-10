@@ -352,7 +352,7 @@
    `cts:li,ch,ac,cu contrib:li,ch,ac multiUplift:li,cu,ch rop:li,pr eoq:li,pr autoReplPayback:li,pg did:li,pg,cu ` +
    `dq:cu,li,em attrib:li,ow,ch ` +
    `planRev:li,tg lift:li,pr tierGM:li,pr clvBase:iu,li nrrGen:li,cu saveRate:li,cu,ac km:li,cu hazard:li,cu uShare:ac,em aboveExp:cu,li,te auc:li,cu tierMigration:li,pr,cu tau:li,ev,pg ` +
-   `matStage: phaseDur: roadTotal: fcSkill:li,cal dupShare:cu matchRate:cu histShare:li,ow,cu loadTime:li,ac freshness:li,ac dqScore:cu,li,ow qShare:cu manualHours: stake:li,cu,op,em rptUnused: defSpread:li,em`)
+   `matStage: phaseDur: roadTotal: fcSkill:li,cal dupShare:cu matchRate:cu histShare:li,ow,cu loadTime:li,ac freshness:li,ac dqScore:cu,li,ow qShare:cu manualHours: stake:li,cu,op,em rptUnused: defSpread:li,em pctShare:li,cu`)
     .split(/\s+/).forEach(s => { const [id, list] = s.split(':'); FM[id] = list ? list.split(',').map(k => AB[k]) : []; });
 
   const DM = window.DM = {

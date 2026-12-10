@@ -12,7 +12,10 @@
     month: { grp: 'rhythm', ch: [4, 8, 9], blocks: () => [{ wg: 'pvmBridge' }, { wg: 'forecast' }].concat(State.preset === 'distribution' ? [{ wg: 'corridors', w: 1 }] : [{ wg: 'waterfall', w: 1 }]) },
     quarter: { grp: 'rhythm', ch: [6, 7], blocks: () => [{ wg: 'attainment', w: 1 }, { wg: 'territories', w: 1 }, { wg: 'capacity', w: 1 }] },
     year: { grp: 'rhythm', ch: [7, 21], blocks: () => [{ wg: 'planWizard', w: 1 }, { wg: 'planScenarios', w: 1 }] },
-    customers: { grp: 'who', ch: [5, 16], blocks: () => [{ wg: 'appCustomers', w: 1 }] },
+    // Year 1 pages: a chart of the state first, then deeper views; `tabs` (separate views) or `sections` (one page to scroll)
+    customers: { grp: 'who', ch: [5, 16], filters: true, tabs: () => Object.assign({ portfolio: [{ wg: 'acPortfolio', w: 1 }, { wg: 'acMoves', w: 1 }], abc: [{ wg: 'acAbc', w: 1 }, { wg: 'acRfm', w: 1 }],
+      risk: [{ wg: 'acRisk', w: 1 }], flow: [{ wg: 'acFlow', w: 1 }, { wg: 'acCohorts', w: 1 }], space: [{ wg: 'acSpace', w: 1 }] },
+      State.preset === 'saas' ? { renew: [{ wg: 'acRenew', w: 1 }] } : {}, { list: [{ wg: 'appCustomers', w: 1 }] }) },
     sellers: { grp: 'who', ch: [6, 7], blocks: () => [{ wg: 'appSellers', w: 1 }] },
     me: { grp: 'who', ch: [3, 22], blocks: () => [{ wg: 'appMe', w: 1 }] },
     prices: { grp: 'ind', only: ['distribution'], ch: [8], blocks: () => [{ wg: 'waterfall', w: 1 }, { wg: 'corridors', w: 1 }, { wg: 'seesaw', w: 1 }] },
@@ -23,8 +26,24 @@
   };
   const GROUPS = ['run', 'rhythm', 'who', 'ind', 'data'];
   const pages = () => Object.keys(PAGES).filter(k => !PAGES[k].only || PAGES[k].only.indexOf(State.preset) >= 0);
-  function route() { const h = (location.hash || '').replace(/^#/, '').split('?')[0]; return pages().indexOf(h) >= 0 ? h : 'overview'; }
-  App.appRoute = route;
+  // #page or #page/tab
+  function route() {
+    const h = (location.hash || '').replace(/^#/, '').split('?')[0].split('/'), pg = pages().indexOf(h[0]) >= 0 ? h[0] : 'overview', P = PAGES[pg];
+    const tabs = P.tabs ? P.tabs() : null, tab = tabs ? (tabs[h[1]] ? h[1] : Object.keys(tabs)[0]) : null;
+    return { pg, tab, tabs };
+  }
+  App.appRoute = () => route().pg;
+  // the filter bar: region, segment and team (manager of the owner), kept per industry in this browser
+  function filterBar() {
+    const f = AD.f(), opt = (v, l, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(l)}</option>`;
+    const sel = (k, label, list) => `<label class="sel"><span>${esc(label)}</span><select data-af="${k}">${opt(-1, t('app.all'), f[k] < 0)}${list.map(([v, l]) => opt(v, l, f[k] === v)).join('')}</select></label>`;
+    const regs = D.regions.map((r, i) => [i, r.name]).sort((a, b) => a[1].localeCompare(b[1])), segs = D.segments.map((s, i) => [i, t('seg.' + State.preset + '.' + s)]), teams = AD.teams().map(x => [x.id, t('app.f.teamOf', { n: x.name })]);
+    return `<div class="afbar" role="group" aria-label="${esc(t('app.f.aria'))}">${sel('region', t('app.f.region'), regs)}${sel('seg', t('app.f.seg'), segs)}${sel('team', t('app.f.team'), teams)}${AD.isF() ? `<button type="button" class="chip btn" data-afclear>${esc(t('app.f.clear'))}</button>` : ''}</div>`;
+  }
+  document.addEventListener('change', e => { const s = e.target.closest('[data-af]'); if (!s) return; AD.setF({ [s.dataset.af]: +s.value }); App.render(); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-afclear]')) { AD.clearF(); App.render(); } });
+  // a chart can set a filter (click on a segment or a region)
+  App.appSetF = patch => { AD.setF(patch); App.render(); };
   App.appUses = () => ['kappa', 'uRisk', 'delta', 'repCost', 'cTravel', 'dqMin', 'freshMin', 'failRate', 'lateRate'].filter(id => { const a = State.adef(id); return !a.only || a.only.indexOf(State.preset) >= 0; });
 
   // freshness badge in the header: last night's run
@@ -35,10 +54,11 @@
   };
 
   App.appHtml = function () {
-    const pg = route(), P = PAGES[pg];
+    const R = route(), pg = R.pg, P = PAGES[pg];
     App.appPage = pg;
-    const blocks = P.blocks();
+    const blocks = R.tabs ? R.tabs[R.tab] : P.blocks();
     App.appSpec = { mode: 'full', blocks };
+    const tabBar = R.tabs ? `<div class="tabs atabs" role="tablist" aria-label="${esc(t('app.pg.' + pg))}">${Object.keys(R.tabs).map(k => `<a role="tab" href="#${pg}/${k}" aria-selected="${k === R.tab}">${esc(t('app.tab.' + pg + '.' + k))}</a>`).join('')}</div>` : '';
     const nav = GROUPS.map(g => { const ks = pages().filter(k => PAGES[k].grp === g); if (!ks.length) return ''; return `<div class="an-g"><div class="an-h">${esc(t('app.grp.' + g))}</div>${ks.map(k => `<a href="#${k}" class="${k === pg ? 'on' : ''}"${k === pg ? ' aria-current="page"' : ''}><span class="ai ai-${k}" aria-hidden="true"></span>${esc(t('app.pg.' + k))}</a>`).join('')}</div>`; }).join('');
     const help = P.ch.map(n => { const c = App.chapterInfo(n); if (!c) return ''; return c.ready ? `<a class="chip" href="${App.chapterHref(n)}">? ${esc(c.label)} · ${esc(t('ch.' + n + '.title'))}</a>` : ''; }).join('');
     const slots = blocks.map((b, i) => `<div class="wslot${b.w ? ' wide' : ''}" data-w="${b.wg}" data-i="${i}"><div class="wg"><div class="wg-b"><div class="skel">${esc(t('ui.generating'))}</div></div></div></div>`).join('');
@@ -48,10 +68,11 @@
       <section class="amain">
         <div class="ahead"><div><div class="kicker">${esc(t('app.grp.' + P.grp))}</div><h1>${esc(t('app.pg.' + pg))}</h1><p class="lead">${esc(t('app.pg.' + pg + '.lead'))}</p></div>
           <div class="ahelp">${help}</div></div>
+        ${P.filters && App.dataReady ? filterBar() : ''}${tabBar}
         <div class="agrid">${slots}</div>
       </section>
     </main><footer class="foot ch"><span>${esc(t('ui.footData'))}</span><span>${esc(t('ui.footPrivacy'))}</span></footer>`;
   };
-  let last = route();
-  addEventListener('hashchange', () => { const r = route(); App.render(); if (r !== last) window.scrollTo(0, 0); last = r; });
+  let last = route().pg;
+  addEventListener('hashchange', () => { const r = route().pg; App.render(); if (r !== last) window.scrollTo(0, 0); last = r; });
 })();

@@ -62,10 +62,11 @@
       const st = Object.assign({ q: '', seg: -1, abc: -1, risk: false, sort: 'v', desc: true, lim: 40 }, State.LS.get('appCust') || {});
       const save = () => State.LS.set('appCust', { seg: st.seg, abc: st.abc, risk: st.risk, sort: st.sort, desc: st.desc });
       const draw = () => {
-        const v = SO.custValue(), cls = SO.abc().cls, risk = new Set(SO.atRisk().rows.map(r => r.id)), saas = P() === 'saas';
-        const all = D.customers.filter(c => v[c.id] > 0 || c.status !== 'lost').map(c => ({ c, v: v[c.id], d: c.revPrev12 > 0 ? c.rev12 / c.revPrev12 - 1 : null, abc: cls[c.id] != null ? cls[c.id] : -1, risk: risk.has(c.id), owner: D.reps[SO.ownerOf(c)], days: saas ? null : c.daysSince, u: saas && c.usage ? c.usage[c.usage.length - 1] : null }));
+        // the App's filter (region, segment, team) applies; at risk = any reason on the page's at-risk view
+        const saas = P() === 'saas';
+        const all = AD.cust().filter(r => r.v > 0 || r.c.status !== 'lost').map(r => ({ c: r.c, v: r.v, d: r.c.revPrev12 > 0 ? r.c.rev12 / r.c.revPrev12 - 1 : null, abc: r.k, risk: r.risk, owner: r.owner, days: saas ? null : r.c.daysSince, u: saas && r.c.usage ? r.c.usage[r.c.usage.length - 1] : null }));
         const q = st.q.toLowerCase();
-        let rows = all.filter(x => (!q || x.c.name.toLowerCase().indexOf(q) >= 0 || String(x.c.code).toLowerCase().indexOf(q) >= 0) && (st.seg < 0 || x.c.segment === st.seg) && (st.abc < 0 || x.abc === st.abc) && (!st.risk || x.risk));
+        let rows = all.filter(x => (!q || x.c.name.toLowerCase().indexOf(q) >= 0 || String(x.c.code).toLowerCase().indexOf(q) >= 0) && (st.abc < 0 || x.abc === st.abc) && (!st.risk || x.risk));
         const key = { n: x => x.c.name, v: x => x.v, d: x => x.d == null ? -9 : x.d, x: x => saas ? (x.u == null ? -1 : x.u) : (x.days == null ? -1 : x.days) }[st.sort];
         rows.sort((a, b) => { const A = key(a), B = key(b); return (typeof A === 'string' ? A.localeCompare(B) : A - B) * (st.desc ? -1 : 1); });
         const tot = rows.reduce((s, x) => s + x.v, 0), n = rows.length;
@@ -77,14 +78,12 @@
         const segOpts = D.segments.map((s, i) => `<option value="${i}"${st.seg === i ? ' selected' : ''}>${esc(t('seg.' + P() + '.' + s))}</option>`).join('');
         slot.innerHTML = W.card({ title: t('app.cu.title'), per: t('app.cu.per', { n: Fmt.int(n), v: Fmt.eurK(tot) }), chips: [W.chipLive()],
           body: `<div class="afl"><label class="sel">${esc(t('reg.search'))} <input type="search" data-cq value="${esc(st.q)}"></label>
-              <label class="sel">${esc(t('app.cu.seg'))} <select data-cseg><option value="-1">${esc(t('app.all'))}</option>${segOpts}</select></label>
               <label class="sel">ABC <select data-cabc><option value="-1">${esc(t('app.all'))}</option>${[0, 1, 2].map(i => `<option value="${i}"${st.abc === i ? ' selected' : ''}>${'ABC'[i]}</option>`).join('')}</select></label>
               <button type="button" class="chip btn" data-crisk aria-pressed="${st.risk}">${esc(t('app.cu.onlyRisk'))}</button></div>
             <div class="tscroll"><table class="tbl acu"><thead><tr>${th('n', t('app.cu.name'))}<th class="c">ABC</th><th>${esc(t('app.cu.owner'))}</th>${th('v', t(saas ? 'app.cu.arr' : 'app.cu.rev'), 1)}${th('d', t('app.cu.d'), 1)}${th('x', t(saas ? 'app.cu.usage' : 'app.cu.days'), 1)}<th></th></tr></thead><tbody>${body}</tbody></table></div>
             ${n > st.lim ? `<div class="acts"><button type="button" class="ib" data-cmore>${esc(t('app.more', { n: Math.min(40, n - st.lim) }))}</button></div>` : ''}<p class="cap">${esc(t(saas ? 'app.cu.capS' : 'app.cu.cap'))}</p>` });
         const inp = slot.querySelector('[data-cq]');
         inp.addEventListener('input', () => { st.q = inp.value; st.lim = 40; const pos = inp.selectionStart; draw(); const n2 = slot.querySelector('[data-cq]'); n2.focus(); n2.setSelectionRange(pos, pos); });
-        slot.querySelector('[data-cseg]').addEventListener('change', e => { st.seg = +e.target.value; st.lim = 40; save(); W.redraw(slot, draw, '[data-cseg]'); });
         slot.querySelector('[data-cabc]').addEventListener('change', e => { st.abc = +e.target.value; st.lim = 40; save(); W.redraw(slot, draw, '[data-cabc]'); });
         slot.querySelector('[data-crisk]').addEventListener('click', () => { st.risk = !st.risk; st.lim = 40; save(); W.redraw(slot, draw, '[data-crisk]'); });
         slot.querySelectorAll('[data-srt]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.srt; if (st.sort === k) st.desc = !st.desc; else { st.sort = k; st.desc = k !== 'n'; } save(); W.redraw(slot, draw, `[data-srt="${k}"]`); }));

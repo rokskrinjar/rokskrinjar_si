@@ -36,4 +36,12 @@
     explain: L('Gross at list price, net after discounts, and only what sellers booked: three honest numbers for three questions. Without one agreed definition in a semantic layer, every meeting first argues about which one is right.', 'Bruto po ceniku, neto po popustih in le to, kar so knjižili prodajalci: tri poštene številke za tri vprašanja. Brez ene dogovorjene definicije v semantičnem sloju se vsak sestanek najprej prepira, katera je prava.'),
     inputs: [{ k: 'hi', sym: 'R_{max}', label: L('largest revenue this year among the definitions', 'največji letošnji prihodek med definicijami'), unit: 'eurK', src: D_ }, { k: 'lo', sym: 'R_{min}', label: L('smallest revenue this year among the definitions', 'najmanjši letošnji prihodek med definicijami'), unit: 'eurK', src: D_ }],
     out: { sym: '\\Delta_{def}', unit: 'pct' }, calc: ({ hi, lo }) => lo ? hi / lo - 1 : 0, sample: { hi: 2.9e7, lo: 2.5e7 } });
+  // ---------------- Sales Ops App · a plain share (chapter 5, customers)
+  F.add({ id: 'pctShare', chapter: 5,
+    name: L('Share', 'Delež'),
+    plain: L('the part ÷ the whole', 'del ÷ celota'),
+    tex: '@= = \\frac{@x}{@n}',
+    explain: L('Used in the Sales Ops App for shares of customers and of revenue in the slice chosen with the filters: the top fifth of customers, the value at risk, the share of wallet.', 'V aplikaciji Sales Ops za deleže kupcev in prihodka v izrezu, izbranem s filtri: zgornja petina kupcev, vrednost v nevarnosti, delež denarnice.'),
+    inputs: [{ k: 'x', sym: 'x', label: L('the part', 'del'), unit: 'eurK', src: D_ }, { k: 'n', sym: 'n', label: L('the whole', 'celota'), unit: 'eurK', src: D_ }],
+    out: { sym: 's', unit: 'pct' }, calc: ({ x, n }) => n ? x / n : 0, sample: { x: 2e6, n: 8e6 } });
 })();
