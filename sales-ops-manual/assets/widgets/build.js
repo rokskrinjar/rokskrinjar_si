@@ -102,13 +102,13 @@
 
   // views per report in the last quarter, coloured by what to do with it
   W.register('rptPortfolio', mount(slot => {
-    const R = SO.reports(), w = W.width(slot, 300) - 40, h = 150, n = R.rows.length, bw = (w - 30) / n, max = Math.max(1, R.rows[0].views);
+    const R = SO.reports(), w = W.width(slot, 300) - 40, h = 150, n = R.rows.length, bw = (w - 40) / n, max = Math.max(1, R.rows[0].views);
     const ACTS = ['keep', 'merge', 'automate', 'retire'];
     let svg = `<svg class="ch bx-pf" viewBox="0 0 ${w} ${h + 22}" role="img" aria-label="${esc(t('b.pf.title'))}">`;
     const y = v => 6 + (1 - Math.sqrt(v / max)) * (h - 6);
-    [max, Math.round(max / 4), Math.round(max / 25)].forEach(v => { svg += `<line class="gl" x1="28" x2="${w}" y1="${y(v)}" y2="${y(v)}"/><text class="bx-tl" x="24" y="${y(v) + 4}" text-anchor="end">${Fmt.int(v)}</text>`; });
-    R.rows.forEach((r, i) => { const yy = r.views ? y(r.views) : h - 4; svg += `<rect class="bx-a ${r.act}" x="${30 + i * bw + .5}" y="${yy}" width="${Math.max(1, bw - 1)}" height="${Math.max(4, h - yy)}"><title>${esc(r.id + ' · ' + t('b.topic.' + r.topic) + ' · ' + t('b.kind.' + r.kind) + ' · ' + Fmt.int(r.views))}</title></rect>`; });
-    svg += `<text class="bx-tl" x="30" y="${h + 16}">${esc(t('b.pf.most'))}</text><text class="bx-tl" x="${w}" y="${h + 16}" text-anchor="end">${esc(t('b.pf.least'))}</text></svg>`;
+    [max, Math.round(max / 4), Math.round(max / 25)].forEach(v => { svg += `<line class="gl" x1="38" x2="${w}" y1="${y(v)}" y2="${y(v)}"/><text class="bx-tl" x="34" y="${y(v) + 4}" text-anchor="end">${Fmt.int(v)}</text>`; });
+    R.rows.forEach((r, i) => { const yy = r.views ? y(r.views) : h - 4; svg += `<rect class="bx-a ${r.act}" x="${40 + i * bw + .5}" y="${yy}" width="${Math.max(1, bw - 1)}" height="${Math.max(4, h - yy)}"><title>${esc(r.id + ' · ' + t('b.topic.' + r.topic) + ' · ' + t('b.kind.' + r.kind) + ' · ' + Fmt.int(r.views))}</title></rect>`; });
+    svg += `<text class="bx-tl" x="40" y="${h + 16}">${esc(t('b.pf.most'))}</text><text class="bx-tl" x="${w}" y="${h + 16}" text-anchor="end">${esc(t('b.pf.least'))}</text></svg>`;
     const leg = ACTS.map(a => `<span><i class="bx-a ${a}"></i>${esc(t('b.pf.' + a))} ${Fmt.int(R.rows.filter(r => r.act === a).length)}</span>`).join('');
     const u = F.num('rptUnused', { x: R.unused, n: R.N }, Fmt.pct(R.unusedShare, 1));
     slot.innerHTML = W.card({ title: t('b.pf.title'), per: t('b.pf.per'), chips: [W.chipSyn(), W.chipAs()],

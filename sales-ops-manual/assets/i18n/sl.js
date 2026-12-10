@@ -82,7 +82,7 @@
   'ch01.s4.p2': 'Večina dela Sales Ops je ugotoviti, kateri faktor se je premaknil, zakaj se je premaknil in kaj narediti.',
   'ch01.note1': '**Poljudno ali matematično?** Poljudno pokaže grobo formulo in vsakdanje besede. Matematično doda natančno formulo in definicije.',
   'ch01.note2': '**Vsaka številka ima formulo.** Klikni številko s pikčasto črto in poglej, kako je izračunana, z današnjimi vrednostmi.',
-  'ch01.studio': 'Poglej krog, štiri faktorje in seznam nalog za ta teden za celo demo podjetje.',
+  'ch01.studio': 'Poglej krog in štiri faktorje za celo demo podjetje. Seznam nalog za ta teden je v aplikaciji Sales Ops.',
   'lens.ch01.distribution': '**Ponavljajoči se nakupi.** V zadnjih 12 mesecih je {N} kupcev oddalo {O} naročil s {Ln} postavkami. Terenski prodajalci so prinesli {field} prihodka, v uporabi je bilo {chs} kanalov. Omejen vir stroja je čas prodajalcev na cesti: sedanji vzorec obiskov porabi {util} razpoložljivih ur pri kupcih.',
   'lens.ch01.distribution.dif': 'Veliko kupcev, majhna in pogosta naročila, dolg rep artiklov in več kanalov, ki morajo delati skupaj. To je svet ponavljajočih se nakupov, ne velikih enkratnih poslov.',
   'lens.ch01.saas': '**Naročnine.** {N} plačljivih strank prinaša {ARR} letnega ponavljajočega prihodka. Skrbniki uspeha strank so v zadnjih 12 mesecih imeli {touch} sestankov in porabili {util} svojih ur za stranke. Prihodek raste bolj z zadržanjem in širitvijo strank kot z vožnjo do njih.',

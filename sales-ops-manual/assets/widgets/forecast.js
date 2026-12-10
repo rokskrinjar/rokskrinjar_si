@@ -29,7 +29,7 @@
   // ---------------------------------------------------------------- 12-month forecast with band (IBCS: actual solid, forecast hatched, plan outline)
   W.register('forecast', {
     mount(slot) {
-      const fc = SO.forecast(), rows = fc.rows, width = W.width(slot) - (W.width(slot) < 520 ? 28 : 40), H = 240, x0 = 46, x1 = width - 6;
+      const fc = SO.forecast(), rows = fc.rows, width = W.width(slot) - (W.width(slot) < 520 ? 28 : 40), H = 240, x0 = 62, x1 = width - 6;
       const mx = Math.max(...rows.map(r => Math.max(r.act || 0, (r.fc || 0) * (1 + fc.band), r.plan || 0))) * 1.05, bw = (x1 - x0) / rows.length, Y = v => 10 + (1 - v / mx) * (H - 40);
       const pid = 'fh-' + slot.dataset.i;
       let s = `<svg class="ch" viewBox="0 0 ${width} ${H}" role="img" aria-label="${esc(t('fc.fcAria'))}"><defs><pattern id="${pid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--card)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--fc)" stroke-width="2.2"/></pattern><pattern id="${pid}b" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--card)"/><line x1="0" y1="0" x2="0" y2="5" stroke="var(--q3)" stroke-width="2.2"/></pattern></defs>`;
@@ -60,7 +60,7 @@
   // ---------------------------------------------------------------- backtest: forecast the last 12 months from the first 24
   W.register('backtest', {
     mount(slot) {
-      const bt = SO.backtest(), cal = SO.calendar(), width = W.width(slot) - (W.width(slot) < 520 ? 28 : 40), H = 190, x0 = 46, x1 = width - 8;
+      const bt = SO.backtest(), cal = SO.calendar(), width = W.width(slot) - (W.width(slot) < 520 ? 28 : 40), H = 190, x0 = 62, x1 = width - 8;
       const vals = bt.rows.flatMap(r => [r.a, r.f]), lo = Math.min(...vals) * .9, hi = Math.max(...vals) * 1.05, X = i => x0 + (x1 - x0) * i / 11, Y = v => 10 + (1 - (v - lo) / (hi - lo)) * (H - 36);
       let s = `<svg class="ch" viewBox="0 0 ${width} ${H}" role="img" aria-label="${esc(t('fc.btAria'))}">`;
       for (let g = 0; g <= 3; g++) { const v = lo + (hi - lo) * g / 3; s += `<line class="gr" x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${x0 - 6}" y="${Y(v) + 4}" text-anchor="end" class="sm">${esc(Fmt.eurK(v))}</text>`; }

@@ -82,7 +82,7 @@
   'ch01.s4.p2': 'Most of what Sales Ops does is find out which factor moved, why it moved, and what to do about it.',
   'ch01.note1': '**Plain or Math?** Plain shows the rough formula and everyday words. Math adds the exact formula and definitions.',
   'ch01.note2': '**Every number has a formula.** Click any number with a dotted underline to see how it was calculated, with today’s values.',
-  'ch01.studio': 'See the loop, the four factors and this week’s to-do list for the whole demo company.',
+  'ch01.studio': 'See the loop and the four factors for the whole demo company. This week’s to-do list is in the Sales Ops App.',
   'lens.ch01.distribution': '**Repeat purchases.** In the last 12 months {N} customers placed {O} orders with {Ln} lines. Field sellers took {field} of revenue, and {chs} channels were in use. The machine’s scarce resource is seller time on the road: the current visit pattern uses {util} of the customer hours available.',
   'lens.ch01.distribution.dif': 'Many customers, small and frequent orders, a long product tail and several channels that must work together. This is a world of repeat purchases, not of big one-off deals.',
   'lens.ch01.saas': '**Subscriptions.** {N} paying customers bring {ARR} of annual recurring revenue. Customer success managers held {touch} meetings in the last 12 months, using {util} of their customer hours. Revenue grows by keeping and expanding accounts more than by driving to them.',

@@ -27,7 +27,7 @@
         s += `<text x="${x1 + 8}" y="${y - 22}" class="lbl">${esc(t('pr.pocket'))}</text><text x="${x1 + 8}" y="${y + 36}" class="big">€${esc(Fmt.num(wf.pocket * k, 1))}</text></svg>`;
       } else {
         s = `<svg viewBox="0 0 360 ${100 + steps.length * 44}" class="pipe" role="img" aria-label="${esc(t('pr.pipeAria'))}"><rect x="150" y="30" width="28" height="${40 + steps.length * 44}" rx="14" class="tube"/><text x="140" y="24" text-anchor="end" class="lbl">${esc(t('pr.list'))} €100</text>`;
-        steps.forEach((st, i) => { const y = 60 + i * 44, v = st.v * k, l = Math.min(24, 6 + v * 1.5); s += `<path d="M178 ${y} q ${l} -4 ${l + 6} 10 q -10 2 ${-l - 6} -6" class="drip${st.vis ? '' : ' hid'}"/><text x="214" y="${y + 4}" class="neg">−€${esc(Fmt.num(v, 1))}</text><text x="214" y="${y + 18}" class="sm">${esc(stepName(st.k))}</text>`; });
+        steps.forEach((st, i) => { const y = 60 + i * 44, v = st.v * k, l = Math.min(24, 6 + v * 1.5); s += `<path d="M178 ${y} q ${l} -4 ${l + 6} 10 q -10 2 ${-l - 6} -6" class="drip${st.vis ? '' : ' hid'}"/><text x="214" y="${y + 4}" class="neg">−€${esc(Fmt.num(v, 1))}</text>${W.lines(214, y + 18, W.wrap(stepName(st.k), 22).slice(0, 2), 'sm', null, 12)}`; });
         s += `<text x="140" y="${84 + steps.length * 44}" text-anchor="end" class="lbl">${esc(t('pr.pocket'))} €${esc(Fmt.num(wf.pocket * k, 1))}</text></svg>`;
       }
       slot.innerHTML = `<figure class="dg">${s}<figcaption>${App.md('pr.pipeCap', { leak: F.num('leak', inp), inv: `<b>${Fmt.pct(wf.invoiceShare, 1)}</b>` })}</figcaption></figure>`;

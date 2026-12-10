@@ -162,7 +162,7 @@ Object.assign(I18N.dict.en, {
   // ---------- chapter 22 · advanced
   'ch22.lead': 'At the top of the ladder the system predicts, suggests and tests, and people decide. This chapter is about doing that honestly: models with a measured quality, suggestions in the seller’s workflow, experiments with a control group, AI with guardrails, and monitoring that notices when a model stops working.',
   'ch22.note1': 'Every model here is judged on data it did not see: a score from three months ago against who actually left, a forecast against months it was not fitted on.',
-  'ch22.note2': 'This is phase 4 and 5 of the roadmap. Without the data floor of phases 1 and 2, none of it is worth building.',
+  'ch22.note2': 'These are phases 4 and 5 of the roadmap. Without the data floor of phases 1 and 2, none of it is worth building.',
   'ch22.s1.h': 'Three models with one card',
   'ch22.s1.p1': 'Three models carry most of the value in sales: who will leave, what a customer will buy next, and how much more a customer could buy. Each gets the same card: what it predicts, from which data, how good it is, and which decision it feeds.',
   'ch22.s1.rough': '**AUC** = the chance that a customer who left had a higher risk score than one who stayed',

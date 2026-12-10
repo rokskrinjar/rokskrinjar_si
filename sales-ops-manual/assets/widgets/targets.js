@@ -96,7 +96,7 @@
         let d = ''; for (let a = 0; a <= 1.6001; a += .005) { const y = SO.payoutF(a, p); d += (a ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Y(y).toFixed(1); }
         s += `<path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
         cur.rows.forEach(x => { const a = Math.min(1.6, x.A); s += `<circle cx="${X(a).toFixed(1)}" cy="${Y(SO.payoutF(a, p)).toFixed(1)}" r="3" class="pt"/>`; });
-        [[p.A0, 'tg.thr'], [1, 'tg.target'], [p.Ac, 'tg.cap']].forEach(([a, k]) => { s += `<line x1="${X(a)}" x2="${X(a)}" y1="${Y(0)}" y2="8" class="ax" stroke-dasharray="2 3"/><text x="${X(a) + 3}" y="18" class="sm">${esc(t(k))}</text>`; });
+        [[p.A0, 'tg.thr'], [1, 'tg.target'], [p.Ac, 'tg.cap']].forEach(([a, k]) => { s += `<line x1="${X(a)}" x2="${X(a)}" y1="${Y(0)}" y2="8" class="ax" stroke-dasharray="2 3"/><text x="${X(a) + (X(a) > width - 70 ? -3 : 3)}" y="18" class="sm"${X(a) > width - 70 ? ' text-anchor="end"' : ''}>${esc(t(k))}</text>`; });
         s += '</svg>';
         const sl = (k, min, max, step, fmt) => `<label for="po-${k}-${slot.dataset.i}">${esc(t('as.' + k))}</label><input id="po-${k}-${slot.dataset.i}" type="range" min="${min}" max="${max}" step="${step}" value="${st[k]}" data-k="${k}"><output>${fmt(st[k])}</output>`;
         const dPay = cur.pay - base.pay, top = cur.rows.slice().sort((a, b) => b.pay - a.pay).slice(0, opts.mode === 'full' ? 100 : 6);

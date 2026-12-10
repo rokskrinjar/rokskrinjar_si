@@ -109,7 +109,7 @@
       }
       function draw() {
         const rsp = SO.response(), ty = typical(st.k), marg0 = State.a('cTravel'), c = st.c != null ? st.c : st.basis === 'full' ? ty.c : marg0, b = rsp.b, m = ty.m, a = ty.a;
-        const vs = SO.vStarOf(a, b, m, c), width = W.width(slot) - (W.width(slot) < 520 ? 28 : 40), Hh = 230, x0 = 46, x1 = width - 10, vmax = 30;
+        const vs = SO.vStarOf(a, b, m, c), width = W.width(slot) - (W.width(slot) < 520 ? 28 : 40), Hh = 230, x0 = 62, x1 = width - 10, vmax = 30;
         const marg = v => m * a * (1 - Math.exp(-b * v)), cost = v => c * v, ymax0 = Math.max(marg(vmax), cost(Math.min(vmax, ty.v * 1.2 + 4))) * 1.1 || 1;
         const p10 = Math.pow(10, Math.floor(Math.log10(ymax0 / 4))), stp = [1, 2, 2.5, 5, 10].map(x => x * p10).find(x => x * 4 >= ymax0), ymax = stp * 4;
         const X = v => x0 + (x1 - x0) * v / vmax, Y = y => 10 + (1 - y / ymax) * (Hh - 40);
@@ -118,7 +118,7 @@
         [0, 5, 10, 15, 20, 25, 30].forEach(v => { s += `<text x="${X(v)}" y="${Hh - 12}" text-anchor="middle" class="sm">${v}</text>`; });
         const path = f => { let p = ''; for (let v = 0; v <= vmax; v += .25) p += (v ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(Math.max(0, Math.min(ymax, f(v)))).toFixed(1); return p; };
         s += `<path d="${path(marg)}" fill="none" stroke="var(--ac)" stroke-width="2"/><path d="${path(cost)}" fill="none" stroke="var(--q4)" stroke-width="2" stroke-dasharray="5 3"/><path d="${path(v => marg(v) - cost(v))}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;
-        s += `<line x1="${X(vs)}" x2="${X(vs)}" y1="${Y(0)}" y2="${Y(marg(vs) - cost(vs))}" class="ax" stroke-dasharray="3 2"/><circle cx="${X(vs)}" cy="${Y(Math.max(0, marg(vs) - cost(vs)))}" r="4.5" fill="var(--accent)"/><text x="${X(vs) + 6}" y="${Y(Math.max(0, marg(vs) - cost(vs))) - 8}" class="lbl">v* = ${esc(Fmt.num(vs, 1))}</text>`;
+        s += `<line x1="${X(vs)}" x2="${X(vs)}" y1="${Y(0)}" y2="${Y(marg(vs) - cost(vs))}" class="ax" stroke-dasharray="3 2"/><circle cx="${X(vs)}" cy="${Y(Math.max(0, marg(vs) - cost(vs)))}" r="4.5" fill="var(--accent)"/><text x="${X(vs) + (X(vs) > width - 90 ? -6 : 6)}" y="${Y(Math.max(0, marg(vs) - cost(vs))) - 8}" class="lbl"${X(vs) > width - 90 ? ' text-anchor="end"' : ''}>v* = ${esc(Fmt.num(vs, 1))}</text>`;
         s += `<line x1="${X(ty.v)}" x2="${X(ty.v)}" y1="${Y(0)}" y2="${Y(ymax)}" class="ax" stroke-dasharray="1 3"/><text x="${X(ty.v) + 4}" y="${Y(ymax) + 12}" class="sm">${esc(t('cv.today', { v: Fmt.num(ty.v, 1) }))}</text></svg>`;
         const vp = SO.visitPlan();
         const est = rsp.est ? App.md('cv.bEst', { b: F.num('response', { b, v: ty.v }, Fmt.num(b, 3)), n: Fmt.int(rsp.n), c: Fmt.int(rsp.customers) }) : App.md('cv.bAs', { b: `<b>${Fmt.num(b, 2)}</b>` });

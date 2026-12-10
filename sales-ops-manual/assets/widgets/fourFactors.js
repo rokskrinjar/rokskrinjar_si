@@ -17,7 +17,7 @@
         // log-point bars
         const rows = mult.map(f => ({ k: t('fac.' + f.k), v: f.log, fid: f.fid })).concat([{ k: id.additive ? t('fac.book') : t('fac.R'), v: id.additive ? mult.reduce((s, f) => s + f.log, 0) : id.lnR, tot: true }]);
         const lab = width < 520 ? 104 : 150, mx = Math.max(...rows.map(r => Math.abs(r.v)), 1e-6);
-        const half = (width - lab - 70) / 2, z = lab + 35 + half, sc = half / mx, rh = 18, gap = 10;
+        const half = (width - lab - 100) / 2, z = lab + 50 + half, sc = half / mx, rh = 18, gap = 10;
         let svg = `<svg class="ch" viewBox="0 0 ${width} ${rows.length * (rh + gap) + 14}" role="img" aria-label="${esc(t('wg.ff.aria'))}"><line class="gr" x1="${z}" y1="0" x2="${z}" y2="${rows.length * (rh + gap) + 6}"/>`;
         rows.forEach((r, i) => {
           const y = 4 + i * (rh + gap) + (r.tot ? 8 : 0), wv = Math.abs(r.v) * sc, x = r.v >= 0 ? z : z - wv;
