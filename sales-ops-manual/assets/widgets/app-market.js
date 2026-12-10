@@ -33,7 +33,7 @@
     svg += '</svg>';
     const lk = Pr.corrShare, ok = lk <= Pr.leakMax;
     slot.innerHTML = W.card({ title: t('ap.pr.title'), per: t('ap.pr.per'), chips: [filt(), W.chipLive(), W.chipAs()],
-      body: `<div class="kts">${tile(t('ap.pr.d'), F.num('leak', { L: Pr.lst1, N: Pr.net1 }, Fmt.pct(Pr.d1, 1)), `<span class="${Pr.d1 > Pr.d0 ? 'neg' : 'pos'}">${esc(Fmt.pp(Pr.d1 - Pr.d0, 1))}</span> ${esc(t('ao.yr.vsPy'))}`)}
+      body: `<div class="kts">${tile(t('ap.pr.d'), F.num('leak', { pk: Pr.net1, pl: Pr.lst1 }, Fmt.pct(Pr.d1, 1)), `<span class="${Pr.d1 > Pr.d0 ? 'neg' : 'pos'}">${esc(Fmt.pp(Pr.d1 - Pr.d0, 1))}</span> ${esc(t('ao.yr.vsPy'))}`)}
         ${tile(t('ap.pr.leak'), F.num('pctShare', { x: Pr.corrLeak, n: SO.l12net() }, `<span class="${ok ? 'pos' : 'neg'}">${Fmt.pct(lk, 1)}</span>`), esc(t('mat.bar.lower', { b: Fmt.pct(Pr.leakMax, 1) })))}
         ${tile(t('ap.pr.cases'), `<span class="neg">${Fmt.int(Pr.leaks.length)}</span>`, esc(Fmt.eurK(Pr.leakV)))}${tile(t('ap.pr.promo'), F.num('pctShare', { x: Pr.pro1, n: Pr.net1 }, Fmt.pct(Pr.net1 ? Pr.pro1 / Pr.net1 : 0, 1)), esc(t('ap.pr.promoSub', { d: Fmt.pct(Pr.proD1, 0) })))}</div>
         ${svg}<div class="legend"><span><i class="lg-up"></i>${esc(t('ap.pr.less'))}</span><span><i class="lg-dn"></i>${esc(t('ap.pr.more'))}</span><span><i class="lg-py"></i>${esc(t('ao.yr.py'))}</span></div>
@@ -57,7 +57,7 @@
 
   // ============================================================ Channels
   W.register('chMix', mount(slot => {
-    const C = AD.chan(), w = W.width(slot, 300) - 40, h = 240, pl = 40, pb = 24, bw = (w - pl - 6) / 24;
+    const C = AD.chan(), W0 = W.width(slot, 300), w = W0 - 40 - (W0 > 900 ? 254 : 0), h = 240, pl = 40, pb = 24, bw = (w - pl - 6) / 24;
     const order = Array.from({ length: C.nC }, (_, k) => k).sort((a, b) => C.share(b, 24, 35) - C.share(a, 24, 35)).filter(k => C.share(k, 12, 35) > 0);
     let svg = `<svg class="ch chm" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('ch.mx.title'))}">`;
     for (let m = 12; m < 36; m++) { const tot = C.tot(m) || 1, x = pl + (m - 12) * bw + 1; let y = h - pb;

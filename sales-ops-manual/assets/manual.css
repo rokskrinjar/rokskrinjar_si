@@ -1285,7 +1285,7 @@ svg.lzc { max-width: 320px; } svg.lzc .lz { fill: none; stroke: var(--accent); s
 .migt td.mg.up { background: color-mix(in srgb, var(--pos) calc(var(--o) * 45%), transparent); } .migt td.mg.dn { background: color-mix(in srgb, var(--neg) calc(var(--o) * 45%), transparent); }
 .migt td.mg.eq { background: color-mix(in srgb, var(--q4) calc(var(--o) * 35%), transparent); } .migt td.mg.nw { background: color-mix(in srgb, var(--accent) calc(var(--o) * 40%), transparent); }
 .bars-h button.row { border: 0; background: none; width: 100%; text-align: left; color: inherit; font: 13px var(--ui); padding: 2px 4px; border-radius: 6px; cursor: pointer; }
-.bars-h .row .v { white-space: nowrap; }
+.app .bars-h .row .v { white-space: nowrap; }
 .bars-h button.row:hover, .bars-h button.row.on { background: var(--sunk); }
 svg.wfl .wf.tot { fill: var(--accent); } svg.wfl .wf.p { fill: var(--pos); } svg.wfl .wf.n { fill: var(--neg); }
 .coh td.ch-c { text-align: center; font-size: 12px; } .coh td.ch-c.up { background: color-mix(in srgb, var(--pos) calc(var(--o) * 50%), transparent); } .coh td.ch-c.dn { background: color-mix(in srgb, var(--neg) calc(var(--o) * 50%), transparent); }
@@ -1347,5 +1347,27 @@ svg.adg .pt { cursor: pointer; opacity: .8; } svg.adg .pt.dn { fill: var(--neg);
 .wlg { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 28px; }
 @media (max-width: 640px) { .fnr { grid-template-columns: 96px minmax(0, 1fr) 80px; } }
 .wlg .bars-h .row { grid-template-columns: minmax(0, 1fr) minmax(70px, 110px) 64px; }
-.bars-h .row .v, .bars-h .row .v * { white-space: nowrap; }
+.app .bars-h .row .v, .app .bars-h .row .v * { white-space: nowrap; }
 .bars-h .row.clk { cursor: pointer; border-radius: 6px; padding: 2px 4px; } .bars-h .row.clk:hover { background: var(--sunk); }
+/* A5 · prices, channels, customer 360 */
+svg.apd rect.p { fill: var(--pos); } svg.apd rect.n { fill: var(--neg); } svg.apd .py { stroke: var(--ink3); stroke-width: 2.5; }
+.chmw { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 12px 24px; align-items: start; }
+.chl3 .row { display: grid; grid-template-columns: minmax(0, 1fr) 46px 70px; gap: 8px; font: 13px var(--ui); padding: 3px 0; border-bottom: 1px solid var(--rule); } .chl3 .v { text-align: right; font-variant-numeric: tabular-nums; }
+.chl3 i.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.migt td.mg.mv { background: color-mix(in srgb, var(--accent) calc(var(--o) * 40%), transparent); }
+.c3s { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; } .c3s label.sel { display: flex; align-items: center; gap: 8px; font: 500 12.5px var(--ui); color: var(--ink3); }
+.c3s input { font: 14px var(--ui); padding: 7px 10px; border: 1px solid var(--rule2); border-radius: 8px; background: var(--paper); color: var(--ink); width: 260px; max-width: 100%; }
+.c3h { display: flex; flex-wrap: wrap; gap: 6px; }
+svg.c3m .c3.n { fill: var(--accent); } svg.c3m .c3.l { fill: color-mix(in srgb, var(--accent) 35%, var(--card)); } svg.c3m .c3.o { fill: var(--q3); } svg.c3m .vd { fill: var(--ink2); }
+.legend i.lg-c3l { background: color-mix(in srgb, var(--accent) 35%, var(--card)); } .legend i.lg-vd { background: var(--ink2); border-radius: 50%; width: 7px; height: 7px; }
+@media (max-width: 860px) { .chmw { grid-template-columns: minmax(0, 1fr); } }
+/* A6 · rhythm, plan, me */
+svg.rww rect.p { fill: var(--pos); } svg.rww rect.n { fill: var(--neg); } svg.rww .py { stroke: var(--ink3); stroke-width: 2.5; }
+.rwsc { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 24px; align-items: center; }
+.rwscore { display: flex; flex-direction: column; align-items: center; gap: 2px; } .rwscore b { font: 600 40px/1 var(--ui); } .rwscore span { font: 12px var(--ui); color: var(--ink3); }
+.rwt td { font-size: 13.5px; } .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; } .dot.ok { background: var(--pos); } .dot.lo { background: var(--neg); }
+svg.yrb .wf.tgt { fill: var(--ink); } svg.yrb .wf.gapn { fill: none; stroke: var(--neg); stroke-width: 2; stroke-dasharray: 5 3; }
+svg.aoy .pl2 { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 3; }
+@media (max-width: 640px) { .rwsc { grid-template-columns: minmax(0, 1fr); } }
+
+.app label.sel.lin-pick { flex-wrap: wrap; max-width: 100%; } .app .lin-pick select { min-width: 0; max-width: 100%; width: 100%; }

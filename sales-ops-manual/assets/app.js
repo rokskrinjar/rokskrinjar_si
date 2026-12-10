@@ -137,6 +137,8 @@
       if (window.SO && SO.abc) { const k = SO.abc().cls[id], w = SO.wallet().rows.find(r => r.id === id); if (k >= 0) rows += row(t('prof.abc'), ['A', 'B', 'C'][k]); if (w) rows += row(t('cu.sow'), F.num('sow', { R: w.R, W: w.W })) + row(t('cu.gap'), F.num('gap', { W: w.W, R: w.R })); }
       if (c.channels && c.channels.length) rows += row(t('prof.channels'), esc(c.channels.map(k => t('chan.' + P + '.' + D.channels[k])).join(', ')));
       if (opps.length) rows += row(t('prof.openDeals'), esc(t('prof.openDealsV', { n: opps.length, v: Fmt.eurK(opps.reduce((x, o) => x + o.value, 0)) })));
+      // in the Sales Ops App: open the full customer page
+      if (App.app360) rows += row('', `<button type="button" class="ib" data-to360="${id}">${esc(t('c3.open'))}</button>`);
       const html = `<div class="dr-s"><div class="dr-t">${esc(t(P === 'saas' ? 'prof.revSaas' : 'prof.rev'))}</div>${App.spark(ser)}
         <table class="dr-tab">${row(t('prof.r12'), F.num('growth', { x1: r12, x0: p12 }, Fmt.eurK(r12)))}${row(t('prof.p12'), Fmt.eurK(p12))}${row(t('prof.d12'), p12 > 0 ? `<span class="${r12 >= p12 ? 'pos' : 'neg'}">${Fmt.delta(r12 / p12 - 1)}</span>` : '–')}${r12 > 0 ? row(t('prof.gm12'), F.num('gmPct', { GM: g12, R: r12 })) : ''}</table></div>
         <div class="dr-s"><div class="dr-t">${esc(t('prof.facts'))}</div><table class="dr-tab">${rows}</table></div>`;
@@ -170,6 +172,7 @@
       App.drawer.open({ kicker: t('prof.opp'), title: t('opp.' + o.type) + ' · ' + Fmt.eurK(o.value), html: `<div class="dr-s"><table class="dr-tab">${rows}</table></div>`, opener });
     }
   };
+  document.addEventListener('click', e => { const g = e.target.closest('[data-to360]'); if (g && App.app360) { const dr = document.querySelector('.drawer'); App.app360(+g.dataset.to360); const x = document.querySelector('.drawer [data-act="close"], .drawer .dr-h .x'); if (x) x.click(); return; } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-prof]'); if (!b) return; const [k, i] = b.dataset.prof.split(':'); App.profile(k, +i, b); });
 
   // ------------------------------------------------------------ assumptions panel

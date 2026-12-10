@@ -337,6 +337,18 @@
     });
   };
 
+  // ------------------------------------------------------------ A6 · the plan for next year, bottom up: from today's base to the target
+  // base (last 12 months) − customers we will lose + growth of kept customers + price + white space we win + new customers = projection;
+  // the target is the base × the planned growth; the rest is the gap the levers must close
+  AD.growth = function () {
+    return memo('growth|' + State.a('planPrice') + '|' + State.a('gapWin'), () => {
+      const Fl = AD.flow(), S = AD.space(), R0 = AD.custSum().V1, V0 = Fl.V0 || 1;
+      const lost = -R0 * (Fl.Vlost / V0), keep = R0 * (Fl.Vstay / V0), price = R0 * State.a('planPrice'), cross = S.gap * State.a('gapWin'), nw = R0 * ((Fl.Vnew + Fl.Vback) / V0);
+      const proj = R0 + lost + keep + price + cross + nw, target = R0 * SO.planGrowth();
+      return { R0, lost, keep, price, cross, nw, proj, target, gap: target - proj, g: SO.planGrowth() };
+    });
+  };
+
   // ------------------------------------------------------------ self-test
   const base = SO.selfTest;
   SO.selfTest = function () {

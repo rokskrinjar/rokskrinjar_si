@@ -10,10 +10,10 @@
     overview: { grp: 'run', ch: [1, 4, 11], filters: ['region', 'seg'], sections: () => [{ id: 'year', blocks: [{ wg: 'aoYear', w: 1 }] }, { id: 'find', blocks: [{ wg: 'aoFindings', w: 1 }] }, { id: 'report', blocks: [{ wg: 'aoReport', w: 1 }] }] },
     revenue: { grp: 'run', ch: [4, 8], filters: ['region', 'seg'], tabs: () => ({ bridge: [{ wg: 'pvmBridge', w: 1 }], margin: [{ wg: 'arMargin', w: 1 }], breakdown: [{ wg: 'breakdown', w: 1 }], tree: [{ dg: 'revenueTree', w: 1 }] }) },
     forecast: { grp: 'run', ch: [9], filters: ['region'], sections: () => [{ id: 'land', blocks: [{ wg: 'afLanding', w: 1 }] }, { id: 'acc', blocks: [{ wg: 'modelMonitor' }, { wg: 'backtest' }] }, { id: 'calls', blocks: [{ wg: 'dartboard', w: 1 }] }] },
-    week: { grp: 'rhythm', ch: [5, 9], blocks: () => [{ wg: 'todo' }, { wg: 'atRisk' }, { wg: 'pipeline', w: 1 }] },
-    month: { grp: 'rhythm', ch: [4, 8, 9], blocks: () => [{ wg: 'pvmBridge' }, { wg: 'forecast' }].concat(State.preset === 'distribution' ? [{ wg: 'corridors', w: 1 }] : [{ wg: 'waterfall', w: 1 }]) },
-    quarter: { grp: 'rhythm', ch: [6, 7], blocks: () => [{ wg: 'attainment', w: 1 }, { wg: 'territories', w: 1 }, { wg: 'capacity', w: 1 }] },
-    year: { grp: 'rhythm', ch: [7, 21], blocks: () => [{ wg: 'planWizard', w: 1 }, { wg: 'planScenarios', w: 1 }] },
+    week: { grp: 'rhythm', ch: [5, 9, 20], filters: ['region', 'seg'], sections: () => [{ id: 'state', blocks: [{ wg: 'rwWeek', w: 1 }] }, { id: 'todo', blocks: [{ wg: 'todo', w: 1 }] }, { id: 'log', blocks: [{ wg: 'decisionLog', w: 1 }] }] },
+    month: { grp: 'rhythm', ch: [4, 8, 20], filters: ['region', 'seg'], sections: () => [{ id: 'state', blocks: [{ wg: 'rwMonth', w: 1 }] }, { id: 'why', blocks: [{ wg: 'pvmBridge', w: 1 }, { wg: 'arMargin', w: 1 }] }, { id: 'report', blocks: [{ wg: 'aoReport', w: 1 }] }, { id: 'log', blocks: [{ wg: 'decisionLog', w: 1 }] }] },
+    quarter: { grp: 'rhythm', ch: [6, 7, 21], filters: ['region', 'team'], sections: () => [{ id: 'state', blocks: [{ wg: 'asLeague', w: 1 }] }, { id: 'terr', blocks: [{ wg: 'afBalance', w: 1 }] }, { id: 'cap', blocks: [{ wg: 'afCapacity', w: 1 }] }, { id: 'log', blocks: [{ wg: 'decisionLog', w: 1 }] }] },
+    year: { grp: 'rhythm', ch: [7, 21], filters: ['region', 'seg'], tabs: () => ({ bridge: [{ wg: 'yrBridge', w: 1 }], wizard: [{ wg: 'planWizard', w: 1 }], scenarios: [{ wg: 'planScenarios', w: 1 }] }) },
     // Year 1 pages: a chart of the state first, then deeper views; `tabs` (separate views) or `sections` (one page to scroll)
     customers: { grp: 'who', ch: [5, 16], filters: true, tabs: () => Object.assign({ portfolio: [{ wg: 'acPortfolio', w: 1 }, { wg: 'acMoves', w: 1 }], abc: [{ wg: 'acAbc', w: 1 }, { wg: 'acRfm', w: 1 }],
       risk: [{ wg: 'acRisk', w: 1 }], flow: [{ wg: 'acFlow', w: 1 }, { wg: 'acCohorts', w: 1 }], space: [{ wg: 'acSpace', w: 1 }] },
@@ -22,14 +22,14 @@
       { id: 'more', blocks: [{ wg: 'asExpected' }, { wg: 'asDiscount' }] }, { id: 'list', blocks: [{ wg: 'appSellers', w: 1 }] }] },
     deals: { grp: 'who', ch: [9], filters: true, tabs: () => ({ funnel: [{ wg: 'adFunnel', w: 1 }], aging: [{ wg: 'adAging', w: 1 }], winloss: [{ wg: 'adWinLoss', w: 1 }], speed: [{ wg: 'adSpeed', w: 1 }], list: [{ wg: 'adList', w: 1 }] }) },
     fieldmap: { grp: 'who', ch: [6], filters: true, tabs: () => ({ map: [{ wg: 'afMap', w: 1 }], balance: [{ wg: 'afBalance', w: 1 }], capacity: [{ wg: 'afCapacity', w: 1 }], visits: [{ wg: 'afVisits', w: 1 }], ramp: [{ wg: 'afRamp', w: 1 }] }) },
-    me: { grp: 'who', ch: [3, 22], blocks: () => [{ wg: 'appMe', w: 1 }] },
-    prices: { grp: 'ind', only: ['distribution'], ch: [8], blocks: () => [{ wg: 'waterfall', w: 1 }, { wg: 'corridors', w: 1 }, { wg: 'seesaw', w: 1 }] },
-    channels: { grp: 'ind', only: ['distribution'], ch: [10], blocks: () => [{ wg: 'cts', w: 1 }, { wg: 'credit' }, { wg: 'didChart' }] },
-    renewals: { grp: 'ind', only: ['saas'], ch: [4, 5], blocks: () => [{ wg: 'atRisk', w: 1 }, { wg: 'cohorts' }, { wg: 'clv' }, { wg: 'pvmBridge', w: 1 }] },
+    me: { grp: 'who', ch: [3, 22], sections: () => [{ id: 'goal', blocks: [{ wg: 'meGoal', w: 1 }] }, { id: 'day', blocks: [{ wg: 'appMe', w: 1 }] }] },
+    prices: { grp: 'mkt', ch: [8], filters: ['region', 'seg'], sections: () => [{ id: 'state', blocks: [{ wg: 'apPrice', w: 1 }] }, { id: 'fall', blocks: [{ wg: 'waterfall', w: 1 }] }, { id: 'corr', blocks: [{ wg: 'corridors', w: 1 }] }, { id: 'who', blocks: [{ wg: 'apLeaks', w: 1 }, { wg: 'asDiscount', w: 1 }] }] },
+    channels: { grp: 'mkt', ch: [10], filters: ['region', 'seg'], sections: () => [{ id: 'mix', blocks: [{ wg: 'chMix', w: 1 }] }, { id: 'flow', blocks: [{ wg: 'chFlow', w: 1 }] }, { id: 'econ', blocks: [{ wg: 'cts', w: 1 }] }, { id: 'multi', blocks: [{ wg: 'chMulti' }, { wg: 'didChart' }] }] },
+    c360: { grp: 'who', ch: [5, 16], sections: () => [{ id: 'card', blocks: [{ wg: 'c3Card', w: 1 }] }, { id: 'more', blocks: [{ wg: 'c3Buy' }, { wg: 'c3Deals' }] }] },
 
-    data: { grp: 'data', ch: [18, 19], blocks: () => [{ wg: 'pipeRuns', w: 1 }, { wg: 'dqScore', w: 1 }, { wg: 'catalog', w: 1 }] }
+    data: { grp: 'data', ch: [17, 18, 19], tabs: () => ({ health: [{ wg: 'pipeRuns', w: 1 }, { wg: 'dqScore', w: 1 }], tests: [{ wg: 'dmTests', w: 1 }], catalog: [{ wg: 'catalog', w: 1 }], lineage: [{ wg: 'lineage', w: 1 }] }) }
   };
-  const GROUPS = ['run', 'rhythm', 'who', 'ind', 'data'];
+  const GROUPS = ['run', 'rhythm', 'who', 'mkt', 'data'];
   const pages = () => Object.keys(PAGES).filter(k => !PAGES[k].only || PAGES[k].only.indexOf(State.preset) >= 0);
   // #page or #page/tab
   function route() {

@@ -411,7 +411,7 @@
    `cts:li,ch,ac,cu contrib:li,ch,ac multiUplift:li,cu,ch rop:li,pr eoq:li,pr autoReplPayback:li,pg did:li,pg,cu ` +
    `dq:cu,li,em attrib:li,ow,ch ` +
    `planRev:li,tg lift:li,pr tierGM:li,pr clvBase:iu,li nrrGen:li,cu saveRate:li,cu,ac km:li,cu hazard:li,cu uShare:ac,em aboveExp:cu,li,te auc:li,cu tierMigration:li,pr,cu tau:li,ev,pg ` +
-   `matStage: phaseDur: roadTotal: fcSkill:li,cal dupShare:cu matchRate:cu histShare:li,ow,cu loadTime:li,lr freshness:lr dqScore:cu,li,ow,qr qShare:cu manualHours: stake:li,cu,op,em rptUnused: defSpread:li,em pctShare:li,cu gmBridge:li,pr`)
+   `matStage: phaseDur: roadTotal: fcSkill:li,cal dupShare:cu matchRate:cu histShare:li,ow,cu loadTime:li,lr freshness:lr dqScore:cu,li,ow,qr qShare:cu manualHours: stake:li,cu,op,em rptUnused: defSpread:li,em pctShare:li,cu gmBridge:li,pr growthBridge:li,cu,tg`)
     .split(/\s+/).forEach(s => { const [id, list] = s.split(':'); FM[id] = list ? list.split(',').map(k => AB[k]) : []; });
 
   // which tables every view of the Sales Ops App reads (page/tab); shown in chapter 17 and under each App page
@@ -421,7 +421,7 @@
    `revenue/bridge:li,cu,pr revenue/margin:li,pr,cu revenue/breakdown:li,cu,em,pr,te revenue/tree:li,cu forecast:li,cal,tg,fc ` +
    `deals/funnel:op,tg deals/aging:op,oh deals/winloss:op,cu,em deals/speed:op deals/list:op,cu,em ` +
    `prices:li,pl,pr,cu channels:li,ch,cu,ac,pg week:li,cu,op,ac month:li,cu,pr,tg quarter:tg,li,ow,em,cu year/bridge:li,cu,tg year/wizard:li,cu,em,ac,te,tg year/scenarios:li,cu,em,tg ` +
-   `me:cu,li,op,ac,ow,em data/health:lr,qr data/tests:cu,li,ow,em,qr data/catalog: data/lineage:li,lr`)
+   `me:cu,li,op,ac,ow,em c360:cu,li,ac,op,ow,em,pr data/health:lr,qr data/tests:cu,li,ow,em,qr data/catalog: data/lineage:li,lr`)
     .split(/\s+/).forEach(s => { const [id, list] = s.split(':'); APPV[id] = list ? list.split(',').map(k => AB[k]) : []; });
   const DM = window.DM = {
     T, FM, APPV, iso, mIso,

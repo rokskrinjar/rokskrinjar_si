@@ -72,6 +72,8 @@
     { id: 'rptHours', ch: 15, unit: 'h', d: { distribution: 3, saas: 3, projects: 4 }, src: 'src.rptHours', min: .5, max: 20, step: .5 },
     { id: 'aucMin', ch: 22, unit: 'dec', d: { distribution: .7, saas: .7, projects: .7 }, src: 'src.aucMin', min: .5, max: 1, step: .01 },
     { id: 'liftMin', ch: 22, unit: 'x', d: { distribution: 1.5, saas: 1.5, projects: 1.5 }, src: 'src.liftMin', min: 1, max: 5, step: .1 },
+    { id: 'planPrice', ch: 21, unit: 'pct', d: { distribution: .02, saas: .03, projects: .02 }, src: 'src.planPrice', min: -.1, max: .2, step: .005 },
+    { id: 'gapWin', ch: 21, unit: 'pct', d: { distribution: .03, saas: .04, projects: .02 }, src: 'src.gapWin', min: 0, max: .5, step: .005 },
     { id: 'rptZipf', ch: 20, unit: 'x', d: { distribution: 2, saas: 2, projects: 2 }, src: 'src.rptZipf', min: 1, max: 3, step: .1 }
   ];
 
