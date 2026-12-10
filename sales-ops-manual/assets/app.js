@@ -10,7 +10,7 @@
 
   // Part I (1–12) explains what Sales Ops is, Part II (13–22) builds it step by step, Part III is the appendix.
   // The appendix has the internal number 23 and is shown as "A". Chapters that are not written yet are listed but not linked.
-  const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 23]);
+  const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
   const CH = [
     [1, '01-what-is-sales-ops'], [2, '02-where-it-sits'], [3, '03-functions'], [4, '04-revenue-algebra'], [5, '05-customers'], [6, '06-coverage-capacity'], [7, '07-targets-incentives'],
     [8, '08-pricing-margin'], [9, '09-forecasting'], [10, '10-omnichannel'], [11, '11-kpis-rhythm-tools'], [12, '12-ideas-other-industries'],
@@ -43,7 +43,7 @@
   };
 
   // Studio modules; a module is linked only once it is built (no dead links)
-  App.MODULES = ['home', 'functions', 'revenue', 'customers', 'coverage', 'targets', 'pricing', 'forecast', 'channels', 'kpis', 'lab', 'plan', 'path', 'data', 'formulas'].map(k => ({ k, ready: true }));
+  App.MODULES = ['home', 'functions', 'revenue', 'customers', 'coverage', 'targets', 'pricing', 'forecast', 'channels', 'kpis', 'lab', 'path', 'data', 'formulas'].map(k => ({ k, ready: true }));
 
   // ------------------------------------------------------------ widgets registry (used by diagrams and widgets)
   const W = window.W = { reg: {} };
@@ -255,10 +255,21 @@
       return `<div class="formula"><div class="lab">${esc(t(math ? 'ui.exactFormula' : 'ui.roughFormula'))}${b.title ? ' · ' + esc(t(b.title)) : ''}<span class="tg"><button type="button" class="chip" data-f="${fid}" ${b.inputs && App.dataReady ? `data-in="${esc(JSON.stringify(b.inputs()))}"` : ''}>F · ${esc(fid)}</button></span></div>${math ? F.html(fid, null) : `<div class="rough">${App.md(rough)}</div>`}</div>`;
     }
     if (b.wg || b.dg) return `<div class="wslot" data-w="${b.wg || b.dg}" data-i="${idx}"><div class="${b.dg ? 'dg' : 'wg'}"><div class="${b.dg ? '' : 'wg-b'}"><div class="skel">${esc(t('ui.generating'))}</div></div></div></div>`;
-    if (b.lens) return `<section class="lens" id="lens" aria-labelledby="lens-h"><div class="lens-h" id="lens-h">${ICON.lens}${esc(t('ui.lens'))}${seg('preset', State.preset, State.PRESETS.map(p => [p, t('preset.' + p)]), t('ui.industry'))}</div><div class="lens-b" data-lens>${App.dataReady ? lensHtml(spec) : `<div class="skel">${esc(t('ui.generating'))}</div>`}</div></section>`;
+    if (b.lens) return buildHtml(spec.n) + `<section class="lens" id="lens" aria-labelledby="lens-h"><div class="lens-h" id="lens-h">${ICON.lens}${esc(t('ui.lens'))}${seg('preset', State.preset, State.PRESETS.map(p => [p, t('preset.' + p)]), t('ui.industry'))}</div><div class="lens-b" data-lens>${App.dataReady ? lensHtml(spec) : `<div class="skel">${esc(t('ui.generating'))}</div>`}</div></section>`;
     if (b.formulas) return `<h2 id="formulas"><span class="n">${App.chLabel(spec.n)}.${b.num || ''}</span>${esc(t('ui.formulasHere'))}</h2><div class="flist" data-flist>${App.dataReady ? flistHtml(spec) : ''}</div>`;
+    if (b.app) return `<div class="studio appbox"><span><b>${esc(t('ui.openApp'))}</b> ${esc(t(b.app))}</span><a class="ib" href="${App.appHref(b.page)}">${esc(t('ui.openAppPage'))}</a></div>`;
     if (b.studio) return App.studioReady ? `<div class="studio"><span><b>${esc(t('ui.openStudio'))}</b> ${esc(t(b.studio))}</span><a class="ib" href="${App.studioHref(b.module)}">${esc(t('ui.openModule'))}</a></div>` : '';
     return '';
+  }
+  // "Building it": where a chapter of Part I appears on the roadmap of Part II (dimension, level by phase, steps)
+  function buildHtml(n) {
+    const me = CH.find(c => c.n === n); if (!me || me.part !== 1 || !MAT.buildFor) return '';
+    const B = MAT.buildFor(n), road = App.chapterHref(14, 's2'), mat = App.chapterHref(13);
+    const dims = B.dims.map(d => `<p>${App.md('bld.dim', { d: `<b>${esc(d.code)} · ${esc(t('mat.dim.' + d.k))}</b>`, l: `<b>${d.l}</b>`, path: d.path.filter(x => x.lv > d.l).map(x => esc(t('bld.ph', { i: x.i, l: x.lv }))).join(' → ') || esc(t('bld.top')) })}</p>`).join('');
+    const steps = B.phases.map(p => `<li><span class="bld-p">${esc(t('bld.phase', { i: p.i }))} · ${esc(t('path.' + p.k + '.name'))}</span>${p.steps.map(s => esc(t('path.st.' + s.k))).join(' ')}</li>`).join('');
+    return `<aside class="bld" aria-labelledby="bld-h"><div class="bld-h" id="bld-h">${esc(t('bld.h'))}</div>
+      ${dims || `<p>${App.md(steps ? 'bld.intro' : 'bld.none')}</p>`}${steps ? `<ul class="bld-l">${steps}</ul>` : ''}
+      <p class="bld-a"><a href="${road}">${esc(t('bld.road'))}</a> · <a href="${mat}">${esc(t('bld.mat'))}</a></p></aside>`;
   }
   function lensHtml(spec) {
     const L = spec.lens && spec.lens[State.preset]; if (!L) return '';
@@ -302,7 +313,7 @@
     const a = State.adef(id), v = State.a(id);
     if (a.unit === 'pct') return Fmt.pct(v, 1); if (a.unit === 'eur') return Fmt.eur(v); if (a.unit === 'h') return Fmt.num(v, v < 10 ? 2 : 0) + ' h'; if (a.unit === 'x') return Fmt.num(v, 2) + '×';
     if (a.unit === 'eurMap' || a.unit === 'lvlList') return Object.keys(v).length + ' ' + t('ui.values'); if (a.unit === 'hList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.hWeek');
-    if (a.unit === 'moList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.months'); if (a.unit === 'rpm') return Fmt.int(v); return Fmt.num(v, 2);
+    if (a.unit === 'moList') return Fmt.num(v.reduce((x, y) => x + y, 0), 1) + ' ' + t('ui.unit.months'); if (a.unit === 'rpm' || a.unit === 'int') return Fmt.int(v); return Fmt.num(v, 2);
   }
   App.fmtA = fmtA;
 

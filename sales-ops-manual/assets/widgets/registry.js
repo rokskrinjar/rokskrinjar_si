@@ -8,13 +8,15 @@
   function liveInputs() {
     const key = 'reg|' + State.preset + '|' + JSON.stringify(State.assume);
     if (liveInputs.k === key) return liveInputs.v;
-    const map = {};
-    for (let n = 1; n <= 12; n++) {
-      const sp = App.chapters[n]; if (!sp || !sp.formulas) continue;
+    if (liveInputs.busy) return {};
+    const map = {}; liveInputs.busy = true;
+    // Part I and Part II; chapter 17 (the data model) and the appendix read this map themselves, so they are skipped
+    for (let n = 1; n <= 22; n++) {
+      const sp = App.chapters[n]; if (n === 17 || !sp || !sp.formulas) continue;
       let list = []; try { list = sp.formulas(); } catch (e) { list = []; }
       list.forEach(x => { if (x && x.id && !map[x.id]) map[x.id] = { inputs: x.inputs, ch: n }; });
     }
-    liveInputs.k = key; liveInputs.v = map; return map;
+    liveInputs.busy = false; liveInputs.k = key; liveInputs.v = map; return map;
   }
   App.liveInputs = liveInputs;
   const valOf = (f, live) => { if (!live) return null; try { const v = f.calc(live.inputs); return isFinite(v) ? v : null; } catch (e) { return null; } };

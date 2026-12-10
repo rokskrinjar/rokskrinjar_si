@@ -1165,3 +1165,53 @@ svg.mfun .mb.base { fill: var(--q3); } svg.mfun .mb.ok { fill: var(--accent); } 
 .app label.sel { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1.2 var(--ui); color: var(--ink2); }
 .app select, .app input[type=search] { font: 13px/1.2 var(--ui); padding: 6px 9px; border: 1px solid var(--rule2); border-radius: 8px; background: var(--card); color: var(--ink); max-width: 100%; }
 .app input[type=search] { width: 200px; }
+
+/* ---------- phase 12 · chapters 15, 20, 21, 22 and the "Building it" box of Part I */
+.bld { margin: 34px 0 8px; padding: 16px 18px; border: 1px solid var(--rule2); border-left: 3px solid var(--accent); border-radius: 6px; background: var(--card); font: 14.5px/1.5 var(--ui); color: var(--ink2); }
+.bld-h { font: 600 11.5px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.bld p { margin: 0 0 8px; } .bld b { color: var(--ink); }
+.bld-l { margin: 0 0 8px; padding-left: 18px; } .bld-l li { margin: 4px 0; }
+.bld-p { display: block; font-weight: 600; color: var(--ink); font-size: 13px; }
+.bld-a { font-size: 13px; margin: 6px 0 0 !important; } .bld-a a { color: var(--accent); }
+.appbox { background: var(--accent); color: var(--accent-ink); }
+.appbox .ib { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+svg.bx-90 .bx-p0 { fill: var(--accent); } svg.bx-90 .bx-p1 { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+svg.bx-90 .bx-pl { font: 600 11.5px var(--ui); fill: var(--accent-ink); } svg.bx-90 .bx-pl.on { fill: var(--accent); }
+svg .bx-tk { stroke: var(--rule2); stroke-width: 1; } svg .bx-tl { font: 11px var(--ui); fill: var(--ink3); }
+.bx-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 24px; margin-top: 6px; }
+.bx-col { min-width: 0; }
+.bx-ol, .bx-ul { margin: 4px 0 10px; padding-left: 20px; font: 13.5px/1.45 var(--ui); color: var(--ink2); } .bx-ol li, .bx-ul li { margin: 4px 0; }
+.bx-inv td.r, .bx-inv th.r { width: 1%; }
+.bx-base td:first-child { min-width: 220px; }
+.bx-qw td { font-size: 13px; }
+ol.bx-lad { list-style: none; margin: 0; padding: 0; font-family: var(--ui); }
+.bx-rung { position: relative; margin: 0 0 8px calc(var(--i) * 4%); padding: 10px 14px; border: 1px solid var(--rule2); border-radius: 6px; background: var(--card); }
+.bx-rung.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.bx-rung p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink2); } .bx-rung .cap { margin-top: 4px; }
+.bx-rn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px; }
+.bx-rn .lvn { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sunk); font: 600 11.5px var(--ui); color: var(--ink2); }
+.bx-rung.on .bx-rn .lvn { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 640px) { .bx-rung { margin-left: 0; } }
+svg .bx-a.keep, .legend i.bx-a.keep { fill: var(--accent); background: var(--accent); }
+svg .bx-a.merge, .legend i.bx-a.merge { fill: var(--accent-soft); background: var(--accent-soft); stroke: var(--accent); stroke-width: .6; border: 1px solid var(--accent); }
+svg .bx-a.automate, .legend i.bx-a.automate { fill: var(--q4); background: var(--q4); }
+svg .bx-a.retire, .legend i.bx-a.retire { fill: var(--neg); background: var(--neg); }
+svg.bx-pf .gl, svg.bx-mo .gl { stroke: var(--grid); stroke-width: 1; }
+.bx-log td { font-size: 13px; vertical-align: top; } .bx-log td:nth-child(3) { min-width: 200px; }
+.bx-lev td { vertical-align: top; font-size: 13px; } .bx-lev .mev { display: inline-flex; }
+.bx-st { display: inline-block; font: 600 11.5px/1.3 var(--ui); padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.bx-st.ready { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
+.bx-st.fix { color: var(--neg); background: color-mix(in srgb, var(--neg) 12%, transparent); }
+.bx-st.wait { color: var(--ink3); background: var(--sunk); }
+.bx-mcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.bx-mc { border: 1px solid var(--rule2); border-radius: 8px; padding: 12px 14px; background: var(--card); min-width: 0; font-family: var(--ui); }
+.bx-mh { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; font-size: 14.5px; } .bx-mh .mut { font-size: 13px; }
+.bx-dl { margin: 0; display: grid; grid-template-columns: 1fr; gap: 2px; font-size: 13px; }
+.bx-dl dt { color: var(--ink3); font-size: 11.5px; margin-top: 6px; } .bx-dl dd { margin: 0; color: var(--ink2); }
+svg.bx-mo .bx-e { fill: var(--accent); } svg.bx-mo .bx-e.over { fill: var(--neg); }
+svg.bx-mo .bx-bar { stroke: var(--ink3); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.bx-dots { display: inline-flex; gap: 3px; } .bx-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--sunk); border: 1px solid var(--rule2); }
+.bx-dots i.on { background: var(--accent); border-color: var(--accent); }
+.bx-chk td { font-size: 13px; vertical-align: top; } .bx-chk td:nth-child(3) { min-width: 220px; }
+.bx-one td { font-size: 13px; vertical-align: top; }

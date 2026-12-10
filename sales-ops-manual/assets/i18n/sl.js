@@ -143,7 +143,7 @@
   // ---------- faza 2 · skupni vmesnik
   'ui.period': 'Obdobje', 'ui.ytd': 'Letos do zdaj', 'ui.studioNav': 'Moduli Studia', 'ui.studioNote': 'Vsi moduli tečejo na demo podjetju {preset}. Panogo ali predpostavke spremeniš zgoraj.',
   'ui.readChapter': 'Preberi poglavje {n}', 'ui.unit.hWeek': 'h/teden', 'src.week': 'Demo teden strateškega analitika (40 h). Zamenjaj ga s svojim.', 'na.noHires': 'V obdobju ni novih prodajalcev, ki bi jih lahko izmerili.',
-  'mod.home': 'Domov', 'mod.home.d': 'zanka, štirje faktorji, ta teden', 'mod.home.lead': 'Kje je demo podjetje danes in pet stvari, pri katerih je ta teden največ denarja na kocki.',
+  'mod.home': 'Domov', 'mod.home.d': 'zanka in štirje faktorji', 'mod.home.lead': 'Zanka prodajnih operacij in štirje faktorji prihodka, za preizkušanje. Tedenski seznam in letni plan živita v aplikaciji Sales Ops.',
   'mod.functions': 'Funkcije', 'mod.functions.d': 'osem nalog, kdo kaj dela', 'mod.functions.lead': 'Osem funkcij s kazalnikom, ki ga ima vsaka v lasti, kdo je za kaj odgovoren in koliko časa gre za odločitve.',
   'mod.functions.map': 'Zemljevid in kazalniki', 'mod.functions.raci': 'Kdo kaj dela', 'mod.functions.time': 'Čas za odločitve', 'mod.functions.org': 'Organizacija',
   'mod.revenue': 'Prihodek', 'mod.revenue.d': 'faktorji, most, drevo, vrtanje', 'mod.revenue.lead': 'Prihodek na kose: kateri faktor se je premaknil, most od lani, drevo ter vsaka regija, prodajalec in kupec.',

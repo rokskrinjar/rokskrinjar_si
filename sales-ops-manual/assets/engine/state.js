@@ -63,7 +63,14 @@
     { id: 'slaHour', ch: 18, unit: 'h', d: { distribution: 7, saas: 7, projects: 7 }, src: 'src.runTimes', min: 2, max: 12, step: .5 },
     { id: 'failRate', ch: 18, unit: 'pct', d: { distribution: .03, saas: .03, projects: .03 }, src: 'src.failRate', min: 0, max: .5, step: .005 },
     { id: 'lateRate', ch: 18, unit: 'pct', d: { distribution: .05, saas: .05, projects: .05 }, src: 'src.failRate', min: 0, max: .5, step: .005 },
-    { id: 'freshMin', ch: 18, unit: 'pct', d: { distribution: .95, saas: .95, projects: .95 }, src: 'src.freshMin', min: .5, max: 1, step: .01 }
+    { id: 'freshMin', ch: 18, unit: 'pct', d: { distribution: .95, saas: .95, projects: .95 }, src: 'src.freshMin', min: .5, max: 1, step: .01 },
+    // Part II · the report inventory (ch 15 first 90 days, ch 20 from reports to decisions)
+    { id: 'rptN', ch: 15, unit: 'int', d: { distribution: 64, saas: 48, projects: 56 }, src: 'src.rptN', min: 10, max: 300, step: 1 },
+    { id: 'rptManual', ch: 15, unit: 'pct', d: { distribution: .45, saas: .3, projects: .5 }, src: 'src.rptManual', min: 0, max: 1, step: .05 },
+    { id: 'rptHours', ch: 15, unit: 'h', d: { distribution: 3, saas: 3, projects: 4 }, src: 'src.rptHours', min: .5, max: 20, step: .5 },
+    { id: 'aucMin', ch: 22, unit: 'dec', d: { distribution: .7, saas: .7, projects: .7 }, src: 'src.aucMin', min: .5, max: 1, step: .01 },
+    { id: 'liftMin', ch: 22, unit: 'x', d: { distribution: 1.5, saas: 1.5, projects: 1.5 }, src: 'src.liftMin', min: 1, max: 5, step: .1 },
+    { id: 'rptZipf', ch: 20, unit: 'x', d: { distribution: 2, saas: 2, projects: 2 }, src: 'src.rptZipf', min: 1, max: 3, step: .1 }
   ];
 
   const S = window.State = {

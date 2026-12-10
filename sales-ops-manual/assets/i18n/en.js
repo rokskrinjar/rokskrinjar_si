@@ -143,7 +143,7 @@
   // ---------- phase 2 · shared interface
   'ui.period': 'Period', 'ui.ytd': 'Year to date', 'ui.studioNav': 'Studio modules', 'ui.studioNote': 'All modules run on the {preset} demo company. Change the industry or the assumptions at the top.',
   'ui.readChapter': 'Read chapter {n}', 'ui.unit.hWeek': 'h/week', 'src.week': 'Demo week of a strategic analyst (40 h). Replace it with your own.', 'na.noHires': 'No new sellers in the period to measure.',
-  'mod.home': 'Home', 'mod.home.d': 'the loop, four factors, this week', 'mod.home.lead': 'Where the demo company stands today and the five things with the most money at stake this week.',
+  'mod.home': 'Home', 'mod.home.d': 'the loop and four factors', 'mod.home.lead': 'The loop of Sales Ops and the four factors of revenue, to try out. This week’s list and the annual plan live in the Sales Ops App.',
   'mod.functions': 'Functions', 'mod.functions.d': 'eight jobs, who does what', 'mod.functions.lead': 'The eight functions with the KPI each one owns, who is responsible for what, and how much time goes to decisions.',
   'mod.functions.map': 'Map and KPIs', 'mod.functions.raci': 'Who does what', 'mod.functions.time': 'Time on decisions', 'mod.functions.org': 'Organization',
   'mod.revenue': 'Revenue', 'mod.revenue.d': 'factors, bridge, tree, drill-down', 'mod.revenue.lead': 'Revenue taken apart: which factor moved, the bridge from last year, the tree and every region, seller and customer.',

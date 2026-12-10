@@ -1,10 +1,11 @@
 /* Sales Ops Manual · Studio shell. One page, modules switched by the hash (#home, #functions/raci, #revenue/breakdown).
-   Modules reuse the chapter widgets in mode 'full'. Only built modules are listed. */
+   Modules reuse the chapter widgets in mode 'full'. Only built modules are listed. The Studio is for trying things ("what if");
+   what a company works in every day (this week's list, the annual plan) lives in the Sales Ops App. */
 (function () {
   'use strict';
   const esc = App.esc, t = (k, v) => I18N.t(k, v);
   const MODS = {
-    home: { ch: 1, uses: ['kappa', 'repCost', 'cTravel', 'cChan'], tabs: null, blocks: () => [{ wg: 'kpiStrip' }, { wg: 'todo' }, { dg: 'raceTrack' }, { wg: 'fourFactors' }] },
+    home: { ch: 1, uses: ['repCost', 'cTravel', 'cChan'], tabs: null, blocks: () => [{ dg: 'raceTrack' }, { wg: 'fourFactors' }] },
     functions: { ch: 3, uses: ['hFn'], tabs: {
       map: () => [{ dg: 'functionMap' }, { dg: 'teamSize' }],
       raci: () => [{ wg: 'raci' }],
@@ -62,14 +63,13 @@
       quality: () => [{ wg: 'dqScore' }],
       catalog: () => [{ wg: 'catalog' }],
       roles: () => [{ wg: 'dgRaci' }] } },
-    plan: { ch: 7, uses: ['h', 'u', 'tau', 'roadFactor', 'repCost', 'cTravel', 'rampTau', 'keepShare'], tabs: {
-      wizard: () => [{ wg: 'planWizard' }],
-      scenarios: () => [{ wg: 'planScenarios' }] } },
     path: { ch: 14, uses: ['matDemo', 'phaseMonths', 'sizeSmall', 'sizeLarge', 'dqMin', 'cvTarget', 'mapeMax', 'attLo', 'attHi', 'leakMax'], tabs: {
       assess: () => [{ wg: 'matQuiz' }, { wg: 'matProfile' }],
       roadmap: () => [{ wg: 'pathGantt' }, { wg: 'pathSteps' }],
       gates: () => [{ wg: 'pathGates' }] } }
   };
+  // the annual plan moved to the Sales Ops App (page "Year"); old links go there
+  if (/^#plan\b/.test(location.hash)) location.replace(App.appHref('year'));
   function route() {
     const h = (location.hash || '').replace(/^#/, '').split('?')[0].split('/');
     const mod = MODS[h[0]] ? h[0] : 'home';

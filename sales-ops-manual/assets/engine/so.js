@@ -478,7 +478,7 @@
       const byType = {}; items.sort((a, b) => b.money - a.money);
       // keep variety: at most two items of one type
       const out = []; items.forEach(x => { byType[x.type] = (byType[x.type] || 0) + 1; if (byType[x.type] <= 2 && out.length < 5) out.push(x); });
-      return { items: out, counts: items.reduce((o, x) => (o[x.type] = (o[x.type] || 0) + 1, o), {}) };
+      return { items: out, all: items, counts: items.reduce((o, x) => (o[x.type] = (o[x.type] || 0) + 1, o), {}), sums: items.reduce((o, x) => (o[x.type] = (o[x.type] || 0) + x.money, o), {}) };
     });
   };
 

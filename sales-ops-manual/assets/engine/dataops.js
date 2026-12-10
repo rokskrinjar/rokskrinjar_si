@@ -29,7 +29,7 @@
   const TABLE_SYS = t => ({ calendar: null, customer: core(), customer_owner: 'crm', product: core(), price_list: 'price', employee: 'hr', territory: 'crm', branch: 'erp', channel: core(),
     sales_line: core(), activity: 'crm', opportunity: 'crm', opportunity_history: 'crm', target: 'fin', event_log: P() === 'saas' ? 'billing' : 'web', programme_membership: core(), subscription_month: 'billing', installed_unit: 'erp' })[t];
   // which role owns a formula, by the function its chapter belongs to
-  const CH_OWNER = { 1: 'ops', 2: 'ops', 3: 'ops', 4: 'ops', 5: 'ops', 6: 'dir', 7: 'fin', 8: 'ops', 9: 'ops', 10: 'mkt', 11: 'ops', 12: 'ops', 13: 'ops', 14: 'ops', 16: 'ops', 18: 'it', 19: 'ops' };
+  const CH_OWNER = { 1: 'ops', 2: 'ops', 3: 'ops', 4: 'ops', 5: 'ops', 6: 'dir', 7: 'fin', 8: 'ops', 9: 'ops', 10: 'mkt', 11: 'ops', 12: 'ops', 13: 'ops', 14: 'ops', 15: 'ops', 16: 'ops', 18: 'it', 19: 'ops', 20: 'ops', 21: 'dir', 22: 'ops' };
   const DOPS = window.DOPS = { SYSTEMS, sysOn, ENTITIES, TABLE_SYS, CH_OWNER, hsh,
     STEPS: ['extract', 'crm', 'stage', 'match', 'model', 'snapshot', 'tests', 'metrics', 'publish'],
     QDIMS: ['completeness', 'validity', 'uniqueness', 'consistency', 'timeliness', 'accuracy'],
