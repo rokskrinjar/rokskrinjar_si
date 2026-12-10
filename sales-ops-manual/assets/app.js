@@ -20,7 +20,7 @@
   ].map(([n, slug, part, label]) => ({ n, slug, part: part || 1, label: label || String(n), ready: READY.has(n) }));
   const N_CHAPTERS = CH.filter(c => c.part < 3).length;
   // chapters with a header illustration (assets/images/chNN.webp, transparent, square; see PLAN-SLIKE.md)
-  const CH_IMG = new Set([1, 2, 3]);
+  const CH_IMG = new Set([]);
 
   const App = window.App = {
     CH, chapters: {}, studioReady: true, esc,
