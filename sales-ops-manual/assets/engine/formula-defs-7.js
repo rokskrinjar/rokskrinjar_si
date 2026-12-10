@@ -44,4 +44,13 @@
     explain: L('Used in the Sales Ops App for shares of customers and of revenue in the slice chosen with the filters: the top fifth of customers, the value at risk, the share of wallet.', 'V aplikaciji Sales Ops za deleže kupcev in prihodka v izrezu, izbranem s filtri: zgornja petina kupcev, vrednost v nevarnosti, delež denarnice.'),
     inputs: [{ k: 'x', sym: 'x', label: L('the part', 'del'), unit: 'eurK', src: D_ }, { k: 'n', sym: 'n', label: L('the whole', 'celota'), unit: 'eurK', src: D_ }],
     out: { sym: 's', unit: 'pct' }, calc: ({ x, n }) => n ? x / n : 0, sample: { x: 2e6, n: 8e6 } });
+  F.add({ id: 'gmBridge', chapter: 8,
+    name: L('Margin bridge', 'Most marže'),
+    plain: L('margin last year + volume + mix + list price + discount + purchase cost + new − lost products = margin this year', 'marža lani + količina + mešanica + cenik + popust + nabavna cena + novi − opuščeni izdelki = marža letos'),
+    tex: '@= = @G0 + @V + @M + @Pl + @Pd + @C + @N + @Lo',
+    explain: L('For products sold in both years: volume at last year’s average margin per unit, mix as the shift towards products with a higher or lower margin, list price and discount per unit, and purchase cost per unit, each on this year’s quantities. Products sold in only one year get their own bars. The bridge closes exactly.', 'Za izdelke, prodane v obeh letih: količina po lanski povprečni marži na enoto, mešanica kot premik k izdelkom z višjo ali nižjo maržo, cenik in popust na enoto ter nabavna cena na enoto, vse na letošnjih količinah. Izdelki, prodani le v enem letu, dobijo svoja stolpca. Most se zapre natančno.'),
+    inputs: [{ k: 'G0', sym: 'GM_0', label: L('gross margin last year', 'bruto marža lani'), unit: 'eurK', src: D_ }, { k: 'V', sym: '\\Delta_V', label: L('volume', 'količina'), unit: 'eurK', src: D_ }, { k: 'M', sym: '\\Delta_M', label: L('mix', 'mešanica'), unit: 'eurK', src: D_ },
+      { k: 'Pl', sym: '\\Delta_{list}', label: L('list price', 'cenik'), unit: 'eurK', src: D_ }, { k: 'Pd', sym: '\\Delta_{disc}', label: L('discount', 'popust'), unit: 'eurK', src: D_ }, { k: 'C', sym: '\\Delta_{cost}', label: L('purchase cost', 'nabavna cena'), unit: 'eurK', src: D_ },
+      { k: 'N', sym: 'GM_{new}', label: L('margin of new products', 'marža novih izdelkov'), unit: 'eurK', src: D_ }, { k: 'Lo', sym: '-GM_{lost}', label: L('margin of products no longer sold', 'marža opuščenih izdelkov'), unit: 'eurK', src: D_ }],
+    out: { sym: 'GM_1', unit: 'eurK' }, calc: ({ G0, V, M, Pl, Pd, C, N, Lo }) => G0 + V + M + Pl + Pd + C + N + Lo, sample: { G0: 8e6, V: 2e5, M: -5e4, Pl: 3e5, Pd: -1e5, C: -2e5, N: 5e4, Lo: -3e4 } });
 })();

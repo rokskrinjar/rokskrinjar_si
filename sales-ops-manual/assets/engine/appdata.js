@@ -222,6 +222,54 @@
     });
   };
 
+  // ------------------------------------------------------------ A3 · the year against plan, findings, margin bridge, landing
+  // monthly revenue and margin of the slice (region and segment filter; the plan exists by region only)
+  AD.months = function () {
+    return memo('months', () => {
+      const f = AD.f(), L = D.lines, act = new Float64Array(37), gm = new Float64Array(37), all = !AD.isF();
+      if (all) { for (let m = 0; m < 36; m++) { act[m] = D.cube.total[m]; gm[m] = D.cube.totalGM[m]; } }
+      else for (let i = 0; i < L.n; i++) { const c = D.customers[L.cust[i]]; if (!AD.match(c, f)) continue; act[L.month[i]] += L.net[i]; gm[L.month[i]] += L.net[i] - L.cost[i]; }
+      const B = D.budget, plan = new Float64Array(37), planOk = f.seg < 0 && f.team < 0;
+      for (let m = 0; m < 37; m++) plan[m] = f.region >= 0 ? B.region[f.region * 37 + m] : B.total[m];
+      // forecast of the company, scaled to the slice by its share of the last twelve months
+      const fc = SO.forecast(), l12 = sum(Array.from(act.slice(24, 36))), share = fc.last12 ? l12 / fc.last12 : 0, fcm = new Float64Array(48);
+      fc.rows.forEach(r => { if (r.fc != null) fcm[r.t] = r.fc * share; });
+      const [a1, b1] = D.meta.periods.ytd, [a0, b0] = D.meta.periods.pytd, s = (arr, a, b) => { let x = 0; for (let m = a; m <= b; m++) x += arr[m]; return x; };
+      const yEnd = a1 + 11, rest = s(fcm, b1 + 1, yEnd), ytd = s(act, a1, b1), py = s(act, a0, b0), pl = s(plan, a1, b1), plYear = s(plan, a1, Math.min(36, yEnd));
+      return { act, gm, plan, planOk, fcm, a1, b1, a0, b0, yEnd, ytd, py, pl, gm1: s(gm, a1, b1), gm0: s(gm, a0, b0), land: ytd + rest, rest, plYear, share };
+    });
+  };
+  // what moved revenue against last year, by member of each dimension, ranked by euros
+  AD.findings = function () {
+    return memo('findings', () => {
+      const f = AD.f(), L = D.lines, [a1, b1] = D.meta.periods.ytd, [a0, b0] = D.meta.periods.pytd, P = D.meta.preset;
+      const dims = { region: new Map(), segment: new Map(), channel: new Map(), category: new Map() };
+      const put = (m, k, v, now) => { const x = m.get(k) || { k, v1: 0, v0: 0 }; if (now) x.v1 += v; else x.v0 += v; m.set(k, x); };
+      for (let i = D.monthStart[a0]; i < D.monthStart[b1 + 1]; i++) { const mo = L.month[i]; const now = mo >= a1 && mo <= b1, then = mo >= a0 && mo <= b0; if (!now && !then) continue;
+        const c = D.customers[L.cust[i]]; if (!AD.match(c, f)) continue; const v = L.net[i];
+        put(dims.region, c.region, v, now); put(dims.segment, c.segment, v, now); put(dims.channel, L.chan[i], v, now); put(dims.category, P === 'saas' ? L.prod[i] : D.products[L.prod[i]].cat, v, now); }
+      const out = []; Object.keys(dims).forEach(d => dims[d].forEach(x => out.push({ dim: d, k: x.k, d: x.v1 - x.v0, v1: x.v1, v0: x.v0 })));
+      return out.filter(x => x.v0 > 0 || x.v1 > 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    });
+  };
+  // gross margin this year against last year: volume, mix, list price, discount, purchase cost, new and lost products
+  AD.marginBridge = function () {
+    return memo('mbridge', () => {
+      const f = AD.f(), L = D.lines, [a1, b1] = D.meta.periods.ytd, [a0, b0] = D.meta.periods.pytd, n = D.products.length;
+      const q = [new Float64Array(n), new Float64Array(n)], net = [new Float64Array(n), new Float64Array(n)], lst = [new Float64Array(n), new Float64Array(n)], cost = [new Float64Array(n), new Float64Array(n)];
+      for (let i = D.monthStart[a0]; i < D.monthStart[b1 + 1]; i++) { const mo = L.month[i], w = mo >= a1 && mo <= b1 ? 1 : mo >= a0 && mo <= b0 ? 0 : -1; if (w < 0) continue; if (!AD.match(D.customers[L.cust[i]], f)) continue;
+        const p = L.prod[i], qq = Math.max(1e-9, L.qty[i]); q[w][p] += qq; net[w][p] += L.net[i]; lst[w][p] += L.list[i]; cost[w][p] += L.cost[i]; }
+      let GM0 = 0, GM1 = 0, Q0 = 0, Q1 = 0, G0c = 0, sq1g0 = 0, list = 0, disc = 0, cst = 0, nw = 0, lost = 0;
+      for (let p = 0; p < n; p++) { const g0 = net[0][p] - cost[0][p], g1 = net[1][p] - cost[1][p]; GM0 += g0; GM1 += g1;
+        if (q[0][p] > 0 && q[1][p] > 0) { const u = x => x / q[0][p], v = x => x / q[1][p]; Q0 += q[0][p]; Q1 += q[1][p]; G0c += g0; sq1g0 += q[1][p] * u(g0);
+          list += q[1][p] * (v(lst[1][p]) - u(lst[0][p])); disc += q[1][p] * ((v(net[1][p]) - v(lst[1][p])) - (u(net[0][p]) - u(lst[0][p]))); cst -= q[1][p] * (v(cost[1][p]) - u(cost[0][p])); }
+        else if (q[1][p] > 0) nw += g1; else if (q[0][p] > 0) lost -= g0; }
+      const g0bar = Q0 ? G0c / Q0 : 0, vol = (Q1 - Q0) * g0bar, mix = sq1g0 - Q1 * g0bar;
+      const R1 = sum(Array.from(net[1])), R0 = sum(Array.from(net[0]));
+      return { GM0, GM1, vol, mix, list, disc, cost: cst, nw, lost, R0, R1, m0: R0 ? GM0 / R0 : 0, m1: R1 ? GM1 / R1 : 0, gap: GM1 - (GM0 + vol + mix + list + disc + cst + nw + lost) };
+    });
+  };
+
   // ------------------------------------------------------------ self-test
   const base = SO.selfTest;
   SO.selfTest = function () {
@@ -232,6 +280,7 @@
       ok('app: unfiltered customers add up to the company (last 12 months)', Math.abs(s.V1 - SO.custValue().reduce((a, x) => a + (x > 0 ? x : 0), 0)) < 1 + s.V1 * 1e-9, { V1: Math.round(s.V1) });
       const mv = AD.custMoves(); ok('app: change by segment adds up to the total change', Math.abs(sum(mv.seg, x => x.d) - (s.V1 - s.V0)) < 1, {});
       const fl = AD.flow(); ok('app: customer flow is consistent (stay + new + back + lost)', fl.stay.length + fl.nw.length + fl.back.length + fl.lost.length <= R.length, {});
+      const mb = AD.marginBridge(); ok('app: margin bridge closes (last year + effects = this year)', Math.abs(mb.gap) < 1 + Math.abs(mb.GM1) * 1e-6, { gap: Math.round(mb.gap) });
     } finally { State.LS.set(lsKey(), keep || Object.assign({}, EMPTY)); }
     r.ok = r.results.every(x => x.ok);
     return r;

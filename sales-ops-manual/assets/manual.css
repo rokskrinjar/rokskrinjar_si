@@ -1326,3 +1326,14 @@ svg.afm .hx { stroke: var(--card); stroke-width: .8; cursor: pointer; } svg.afm 
 .vst th a, .vst th button { white-space: nowrap; }
 svg.arp .rpl { fill: none; stroke: var(--q4); stroke-width: 1.4; opacity: .8; } svg.arp .rpm { fill: none; stroke: var(--accent); stroke-width: 2.6; }
 @media (max-width: 640px) { .lgr { grid-template-columns: 100px minmax(0, 1fr) 48px; } .lgr .lgs { display: none; } .vr { grid-template-columns: 100px minmax(0, 1fr) 70px; } .blh, .blr { grid-template-columns: 90px minmax(0, 1fr) 44px minmax(0, 1fr) 44px; } }
+/* A3 · overview, revenue and margin, plan and forecast */
+svg.aoy .yb.ok { fill: var(--pos); } svg.aoy .yb.lo { fill: var(--neg); } svg.aoy .yb.fc { fill: color-mix(in srgb, var(--accent) 25%, var(--card)); stroke: var(--accent); stroke-dasharray: 3 2; }
+svg.aoy .py { stroke: var(--ink3); stroke-width: 2.5; } svg.aoy .pl { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 3; }
+.legend i.lg-fc { background: color-mix(in srgb, var(--accent) 25%, var(--card)); border: 1px dashed var(--accent); } .legend i.lg-py { background: var(--ink3); height: 3px; } .legend i.lg-pl { background: transparent; border-top: 2px dashed var(--ink); height: 0; }
+.fdw .dvr { grid-template-columns: minmax(150px, 220px) 1fr 80px; }
+.aorp { font: 16px/1.6 var(--serif); max-width: 46em; } .aorp p { margin: 0 0 10px; }
+svg.afl .lac { fill: none; stroke: var(--accent); stroke-width: 2.8; } svg.afl .lfc { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 6 4; }
+svg.afl .lpl { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 3; } svg.afl .lpy { fill: none; stroke: var(--ink3); stroke-width: 1.6; }
+svg.afl .lend.ok { fill: var(--pos); } svg.afl .lend.lo { fill: var(--neg); }
+@media print { body.app-print .anav, .afbar, .atabs, .ajump, header { display: none !important; } }
+svg.aflg .p { fill: var(--pos); } svg.aflg .n { fill: var(--neg); } svg.aflg .fc { opacity: .45; }

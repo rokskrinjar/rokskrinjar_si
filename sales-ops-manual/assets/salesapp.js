@@ -7,7 +7,9 @@
   const esc = App.esc, t = (k, v) => I18N.t(k, v);
   // page → blocks; `w` marks a wide block (full row), the rest sit two per row on wide screens; `ch` is the chapter behind "?"
   const PAGES = {
-    overview: { grp: 'run', ch: [1, 4, 11], blocks: () => [{ wg: 'appKpis', w: 1 }, { wg: 'appTrend', w: 1 }, { wg: 'todo' }, { wg: 'pvmBridge' }] },
+    overview: { grp: 'run', ch: [1, 4, 11], filters: ['region', 'seg'], sections: () => [{ id: 'year', blocks: [{ wg: 'aoYear', w: 1 }] }, { id: 'find', blocks: [{ wg: 'aoFindings', w: 1 }] }, { id: 'report', blocks: [{ wg: 'aoReport', w: 1 }] }] },
+    revenue: { grp: 'run', ch: [4, 8], filters: ['region', 'seg'], tabs: () => ({ bridge: [{ wg: 'pvmBridge', w: 1 }], margin: [{ wg: 'arMargin', w: 1 }], breakdown: [{ wg: 'breakdown', w: 1 }], tree: [{ dg: 'revenueTree', w: 1 }] }) },
+    forecast: { grp: 'run', ch: [9], filters: ['region'], sections: () => [{ id: 'land', blocks: [{ wg: 'afLanding', w: 1 }] }, { id: 'acc', blocks: [{ wg: 'modelMonitor' }, { wg: 'backtest' }] }, { id: 'calls', blocks: [{ wg: 'dartboard', w: 1 }] }] },
     week: { grp: 'rhythm', ch: [5, 9], blocks: () => [{ wg: 'todo' }, { wg: 'atRisk' }, { wg: 'pipeline', w: 1 }] },
     month: { grp: 'rhythm', ch: [4, 8, 9], blocks: () => [{ wg: 'pvmBridge' }, { wg: 'forecast' }].concat(State.preset === 'distribution' ? [{ wg: 'corridors', w: 1 }] : [{ wg: 'waterfall', w: 1 }]) },
     quarter: { grp: 'rhythm', ch: [6, 7], blocks: () => [{ wg: 'attainment', w: 1 }, { wg: 'territories', w: 1 }, { wg: 'capacity', w: 1 }] },
@@ -71,7 +73,7 @@
     const tabBar = R.tabs ? `<div class="tabs atabs" role="tablist" aria-label="${esc(t('app.pg.' + pg))}">${Object.keys(R.tabs).map(k => `<a role="tab" href="#${pg}/${k}" aria-selected="${k === R.tab}">${esc(t('app.tab.' + pg + '.' + k))}</a>`).join('')}</div>` : '';
     const nav = GROUPS.map(g => { const ks = pages().filter(k => PAGES[k].grp === g); if (!ks.length) return ''; return `<div class="an-g"><div class="an-h">${esc(t('app.grp.' + g))}</div>${ks.map(k => `<a href="#${k}" class="${k === pg ? 'on' : ''}"${k === pg ? ' aria-current="page"' : ''}><span class="ai ai-${k}" aria-hidden="true"></span>${esc(t('app.pg.' + k))}</a>`).join('')}</div>`; }).join('');
     const help = P.ch.map(n => { const c = App.chapterInfo(n); if (!c) return ''; return c.ready ? `<a class="chip" href="${App.chapterHref(n)}">? ${esc(c.label)} · ${esc(t('ch.' + n + '.title'))}</a>` : ''; }).join('');
-    const slot = (b, i) => `<div class="wslot${b.w ? ' wide' : ''}" data-w="${b.wg}" data-i="${i}"><div class="wg"><div class="wg-b"><div class="skel">${esc(t('ui.generating'))}</div></div></div></div>`;
+    const slot = (b, i) => `<div class="wslot${b.w ? ' wide' : ''}" data-w="${b.wg || b.dg}" data-i="${i}"><div class="wg"><div class="wg-b"><div class="skel">${esc(t('ui.generating'))}</div></div></div></div>`;
     let at = 0;
     // one page to scroll: a heading per section and a row of jumps at the top
     const slots = secs ? `<div class="ajump">${secs.map(x => `<button type="button" class="chip btn" data-jump="sec-${x.id}">${esc(t('app.sec.' + pg + '.' + x.id))}</button>`).join('')}</div>` + secs.map(x => `<section class="asec" id="sec-${x.id}"><h2>${esc(t('app.sec.' + pg + '.' + x.id))}</h2><div class="agrid">${x.blocks.map(b => slot(b, at++)).join('')}</div></section>`).join('')
