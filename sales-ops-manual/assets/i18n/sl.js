@@ -42,7 +42,7 @@
   // ---------- naslovnica
   'cover.kicker': 'Priročnik z živimi številkami', 'cover.title1': 'Prodajne operacije', 'cover.title2': 'brez strahu.',
   'cover.lead': 'Kako deluje prodajni stroj, kako ga merimo, kako ga izboljšamo in kako ga zgradimo korak za korakom. Kratka poglavja v dveh delih, vsaka številka ima pot do svoje formule, vse pa teče na demo podjetju, ki nastane v tvojem brskalniku.',
-  'cover.start': 'Začni s 1. poglavjem', 'cover.studio': 'Odpri Studio',
+  'cover.start': 'Začni s 1. poglavjem', 'cover.pdf': 'Priročnik v PDF (angleško)', 'cover.studio': 'Odpri Studio',
   'cover.mapAria': 'Zemljevid izmišljene države z {n} regijami', 'cover.branch': 'poslovalnica', 'cover.dots': 'ena pika ≈ {n} kupcev', 'cover.mapCap': 'Izmišljena država z {n} regijami. Vsa podjetja, osebe in kraji so generirani.',
   'cover.eqAria': 'Identiteta prihodka z živimi vrednostmi',
   'cover.eqText.distribution': 'Ko se prihodek spremeni, Sales Ops ugotovi, katero od teh štirih števil se je premaknilo, zakaj in kaj narediti. ({per})',

@@ -42,7 +42,7 @@
   // ---------- cover
   'cover.kicker': 'A field guide with live numbers', 'cover.title1': 'Sales operations,', 'cover.title2': 'without the fear.',
   'cover.lead': 'How the sales machine works, how to measure it, how to improve it, and how to build it step by step. Short chapters in two parts, every number traceable to its formula, all of it running on a demo company generated in your browser.',
-  'cover.start': 'Start with chapter 1', 'cover.studio': 'Open the Studio',
+  'cover.start': 'Start with chapter 1', 'cover.pdf': 'The handbook as a PDF', 'cover.studio': 'Open the Studio',
   'cover.mapAria': 'Map of the invented demo country with {n} regions', 'cover.branch': 'branch', 'cover.dots': 'one dot ≈ {n} customers', 'cover.mapCap': 'An invented country with {n} regions. Every company, person and place is generated.',
   'cover.eqAria': 'The revenue identity with live values',
   'cover.eqText.distribution': 'When revenue changes, Sales Ops finds out which of these four numbers moved, why, and what to do. ({per})',
