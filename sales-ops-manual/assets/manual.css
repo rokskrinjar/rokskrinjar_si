@@ -53,6 +53,7 @@ button, input, select { font: inherit; color: inherit; }
 .ib:hover { color: var(--ink); border-color: var(--ink3); }
 .ib.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .ib.big { height: 44px; padding: 0 20px; font-size: 14.5px; }
+.ib.pdf { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600; } .ib.pdf:hover { color: var(--paper); opacity: .88; }
 .ib svg { width: 15px; height: 15px; }
 .ib .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .progress { height: 2px; }
