@@ -89,7 +89,7 @@
       "permanent": true
     },
     {
-      "source": "/((?!api(?:/|$))[^.]*[^./])",
+      "source": "/((?!(?:sales-ops-manual/)?api(?:/|$))[^.]*[^./])",
       "destination": "/$1/",
       "permanent": true
     }
@@ -106,6 +106,18 @@
     {
       "source": "/cfo-manual/:path*",
       "destination": "https://cfo-manual.vercel.app/:path*"
+    },
+    {
+      "source": "/sales-ops-manual/",
+      "destination": "https://sales-ops-manual.vercel.app/"
+    },
+    {
+      "source": "/sales-ops-manual/:path*/",
+      "destination": "https://sales-ops-manual.vercel.app/:path*/"
+    },
+    {
+      "source": "/sales-ops-manual/:path*",
+      "destination": "https://sales-ops-manual.vercel.app/:path*"
     }
   ],
   "headers": [
