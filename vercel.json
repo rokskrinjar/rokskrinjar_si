@@ -79,13 +79,28 @@
       "permanent": true
     },
     {
-      "source": "/sales-ops-manual/chapters/13-cheat-sheet.html",
-      "destination": "/sales-ops-manual/chapters/appendix-a-cheat-sheet.html",
+      "source": "/sales-ops-manual/book/sales-ops-handbook.pdf",
+      "destination": "https://salesopsmanual.com/",
+      "permanent": false
+    },
+    {
+      "source": "/sales-ops-manual",
+      "destination": "https://salesopsmanual.com/manual/",
       "permanent": true
     },
     {
-      "source": "/sales-ops-manual/chapters/14-data-model.html",
-      "destination": "/sales-ops-manual/chapters/17-data-model.html",
+      "source": "/sales-ops-manual/",
+      "destination": "https://salesopsmanual.com/manual/",
+      "permanent": true
+    },
+    {
+      "source": "/sales-ops-manual/index.html",
+      "destination": "https://salesopsmanual.com/manual/",
+      "permanent": true
+    },
+    {
+      "source": "/sales-ops-manual/:path*",
+      "destination": "https://salesopsmanual.com/:path*",
       "permanent": true
     },
     {
