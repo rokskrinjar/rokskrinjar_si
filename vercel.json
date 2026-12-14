@@ -89,6 +89,11 @@
       "permanent": true
     },
     {
+      "source": "/sales-ops-manual/book/sales-ops-handbook.pdf",
+      "destination": "/sales-ops-manual/landing/",
+      "permanent": false
+    },
+    {
       "source": "/((?!(?:sales-ops-manual/)?api(?:/|$))[^.]*[^./])",
       "destination": "/$1/",
       "permanent": true
